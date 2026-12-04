@@ -1,0 +1,20 @@
+{
+    "description": "Draw posterior samples, compute MAP/quantile summaries, and optionally estimate the active subspace for an observed feature vector, SimulationBank row, TimeSeries, or trace tuple, saving 'posterior_result.npz'. Input source precedence: (1) x_obs, (2) observed_data.",
+    "arguments": {
+        "posterior": "Trained AmortizedPosterior or NPE instance.",
+        "x_obs": "Optional pre-extracted observation feature vector or token array.",
+        "observed_data": "Optional SimulationBank, TimeSeries (or list of TimeSeries), or (time, trace) observation source.",
+        "feature_pipeline": "Optional FeaturePipeline used to featurize raw observed_data (auto-resolved from posterior if omitted).",
+        "obs_idx": "Non-negative row/trace index selected when observed_data contains multiple simulations (default: 0).",
+        "n_samples": "Number of posterior samples to draw (default: 4000).",
+        "seed": "Random seed for posterior sampling and MAP refinement (default: 0).",
+        "compute_active_subspace": "Whether to compute active subspace eigenvalues and eigenvectors of posterior sensitivity.",
+        "attn_bias": "Optional structural/attention bias matrix for AttnMAF posteriors (requires backend='numpy').",
+        "true_theta": "Optional ground-truth parameter vector saved to 'true_theta.npy' for pairplot overlay.",
+        "backend": "Execution backend selector ('auto', 'cpp', or 'numpy').",
+        "output_dir": "Optional directory where 'posterior_result.npz' (and optional 'true_theta.npy') are written.",
+        "posterior_result": "Output PosteriorResult datatype containing samples, MAP estimate, quantiles, and active subspace.",
+        "samples": "Output ndarray of drawn posterior samples.",
+        "map_estimate": "Output ndarray of the posterior MAP estimate."
+    }
+}

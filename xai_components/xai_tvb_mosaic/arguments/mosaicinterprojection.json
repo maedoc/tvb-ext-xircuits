@@ -1,0 +1,20 @@
+{
+    "description": "Build a Mosaic InterProjection defining directed coupling weights, delays, mode mapping, and coupling function between two distinct Subnetworks.",
+    "arguments": {
+        "source": "Pre-synaptic source Subnetwork instance.",
+        "target": "Post-synaptic target Subnetwork instance.",
+        "source_cvar": "Source state-variable index, name string, or list of indices/names.",
+        "target_cvar": "Target state-variable index, name string, or list of indices/names.",
+        "mode_map": "Optional 2D integer array/list or literal string mapping source modes to target modes (preserves (1, 1) shape).",
+        "weights": "Sparse CSR matrix, 2D array/list, or literal string specifying inter-subnetwork weights (target x source).",
+        "lengths": "Optional sparse CSR matrix, 2D array/list, or literal string specifying inter-subnetwork tract lengths in mm.",
+        "scale": "Global scalar multiplier applied to projection weights (default: 1.0).",
+        "target_scales": "Optional per-target-cvar scaling factors.",
+        "cv": "Conduction velocity in mm/ms used with tract lengths to compute integer delays.",
+        "dt": "Optional explicit time step dt (ms) for delay discretization.",
+        "cfun": "Coupling function instance (TVB classic or Mosaic coupling; optional).",
+        "previous_projections": "Optional upstream list of projections to append to without mutating the caller list.",
+        "interProjection": "Output configured Mosaic InterProjection instance.",
+        "projections_list": "Output list extending previous_projections with the new InterProjection."
+    }
+}

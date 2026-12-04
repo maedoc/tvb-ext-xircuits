@@ -5,16 +5,17 @@
 # (c) 2022-2026, TVB Widgets Team
 #
 
+import importlib
 import json
 import os
 import sys
 import nbformat
-import importlib
 from tvb.simulator.integrators import HeunDeterministic
 from tvb.simulator.models.oscillator import Generic2dOscillator
 
-from tvbextxircuits.utils import get_base_dir_web, get_base_dir_kernel
+import tvbextxircuits.utils as _tvb_utils
 from xai_components.base_tvb import ComponentWithWidget, ComponentWithViewer
+from xai_components.xai_tvb_sbi._common import normalize_xircuits_stem, strip_literal_quotes
 
 from xai_components.logger.builder import get_logger
 from pathlib import Path
@@ -98,11 +99,28 @@ class NotebookFactory(object):
         if not issubclass(component_class, (ComponentWithWidget, ComponentWithViewer)):
             return None
 
-        if component_class.__name__.startswith('StoreResults'):
+        name = component_class.__name__
+        if name.startswith('StoreResults'):
             return TimeSeriesNotebookGenerator(component_class, component_id, component_inputs).get_notebook()
-        elif component_class.__name__.startswith('SamplePosterior'):
+        elif name == 'OnlineSimulationBank':
+            return SimulationBankSbiNotebookGenerator(
+                component_class, component_id, component_inputs, xircuits_filename=xircuits_filename
+            ).get_notebook()
+        elif name == 'TrainPosteriorCDE':
+            return CdeTrainingLossNotebookGenerator(
+                component_class, component_id, component_inputs, xircuits_filename=xircuits_filename
+            ).get_notebook()
+        elif name == 'CalibratePosterior':
+            return CalibrationReportNotebookGenerator(
+                component_class, component_id, component_inputs, xircuits_filename=xircuits_filename
+            ).get_notebook()
+        elif name == 'InferPosterior':
+            return PosteriorResultNotebookGenerator(
+                component_class, component_id, component_inputs, xircuits_filename=xircuits_filename
+            ).get_notebook()
+        elif name.startswith('SamplePosterior'):
             return SamplePosteriorVbiNotebookGenerator(component_class, component_id, component_inputs, xircuits_filename = xircuits_filename).get_notebook()
-        elif component_class.__name__.startswith('SimulationRunner'):
+        elif name.startswith('SimulationRunner'):
             return TimeSeriesVbiNotebookGenerator(component_class, component_id, component_inputs, xircuits_filename = xircuits_filename).get_notebook()
         return PhasePlaneNotebookGenerator(component_class, component_id, component_inputs, xircuits_id = xircuits_id).get_notebook()
 
@@ -110,7 +128,7 @@ class NotebookFactory(object):
     def store(notebook, component_name, xircuits_id):
         file_name = f'{component_name}_widget.ipynb'
 
-        base_dir_web = get_base_dir_web()
+        base_dir_web = _tvb_utils.get_base_dir_web()
 
         notebook_dir = os.path.join(base_dir_web, NOTEBOOKS_DIR, xircuits_id)
         if not os.path.exists(notebook_dir):
@@ -123,7 +141,7 @@ class NotebookFactory(object):
             
         LOGGER.info(f'Writing notebook complete at path: {path}')
 
-        base_dir_kernel = get_base_dir_kernel()
+        base_dir_kernel = _tvb_utils.get_base_dir_kernel()
 
         return_path = str(Path(path).relative_to(Path(base_dir_kernel)))
 
@@ -308,7 +326,7 @@ class SamplePosteriorVbiNotebookGenerator(NotebookGenerator):
         return code.format(**inputs)
 
     def _prepare_component_inputs(self):
-        base_root = os.path.join(get_base_dir_web(), "output")
+        base_root = os.path.join(_tvb_utils.get_base_dir_web(), "output")
         output_dir = os.path.join(base_root, "output" + f"_{self.xircuits_filename}")
 
         # Defaults in case file is missing or in case of a remote run
@@ -421,7 +439,7 @@ class TimeSeriesVbiNotebookGenerator(NotebookGenerator):
         return code
 
     def _prepare_component_inputs(self):
-        base_root = os.path.join(get_base_dir_web(), "output")
+        base_root = os.path.join(_tvb_utils.get_base_dir_web(), "output")
         output_dir = os.path.join(base_root, "output" + f"_{self.xircuits_filename}")
 
         params_path = os.path.join(output_dir, "model_params.npz").replace("\\", "/") if IS_WINDOWS \
@@ -437,14 +455,380 @@ class TimeSeriesVbiNotebookGenerator(NotebookGenerator):
     def edit_cell(self):
         return True
 
+def _resolve_sbi_viewer_output_dir(component_inputs, xircuits_filename):
+    """Resolve output artifact directory consistently with ``resolve_sbi_output_dir``."""
+    inputs = component_inputs if isinstance(component_inputs, dict) else {}
+    raw_out = strip_literal_quotes(inputs.get("output_dir"))
+    if raw_out and raw_out != "None":
+        return os.path.abspath(os.path.expanduser(raw_out))
+    stem = normalize_xircuits_stem(xircuits_filename)
+    if stem:
+        return os.path.abspath(
+            os.path.join(_tvb_utils.get_base_dir_web(), "output", f"output_{stem}")
+        )
+    return None
+
+
+class _SbiArtifactNotebookGenerator(NotebookGenerator):
+    """Shared helper base for lightweight matplotlib/numpy/tvb.inference SBI viewers."""
+
+    def edit_cell(self):
+        return True
+
+    def _resolve_output_dir(self):
+        return _resolve_sbi_viewer_output_dir(self.component_inputs, self.xircuits_filename)
+
+    def _remote_hpc_note(self):
+        stem = normalize_xircuits_stem(self.xircuits_filename) or "<xircuits_filename>"
+        return (
+            f"*In case of a remote run, download the `output_hpc_{stem}` folder from the job "
+            "artifacts using `tvb-ext-unicore` and update the artifact path below.*"
+        )
+
+
+class SimulationBankSbiNotebookGenerator(_SbiArtifactNotebookGenerator):
+    """Notebook viewer for ``OnlineSimulationBank`` prior-predictive simulation banks."""
+
+    def get_notebook(self):
+        self.add_markdown_cell("# Prior-Predictive Simulation Bank")
+        self.add_markdown_cell(
+            "#### Run the cell below to inspect bank diagnostics, prior parameter marginals, "
+            "and summary feature distributions.\n\n" + self._remote_hpc_note()
+        )
+        self.add_code_cell(self.render_code())
+        return self.notebook
+
+    def render_code(self):
+        out_dir = self._resolve_output_dir()
+        bank_path = os.path.join(out_dir, "simulation_bank.npz") if out_dir else ""
+        return (
+            "import os\n"
+            "import matplotlib.pyplot as plt\n"
+            "import numpy as np\n"
+            "from tvb.datatypes.inference import SimulationBank\n\n"
+            f"bank_path = {repr(bank_path)}\n"
+            "if not bank_path or not os.path.exists(bank_path):\n"
+            "    print(f'SimulationBank file not found: {bank_path}')\n"
+            "else:\n"
+            "    bank = SimulationBank.from_file(bank_path)\n"
+            "    print('n_sims:', bank.n_sims)\n"
+            "    print('n_valid:', bank.n_valid)\n"
+            "    print('param_names:', list(bank.param_names or []))\n"
+            "    print('feature_names:', list(bank.feature_names or []))\n\n"
+            "    theta = np.asarray(bank.theta, dtype=np.float64) if bank.theta is not None else np.empty((0, 0))\n"
+            "    if theta.ndim == 1 and theta.size > 0:\n"
+            "        theta = theta.reshape(-1, 1)\n"
+            "    feats = np.asarray(bank.features, dtype=np.float64) if bank.features is not None else np.empty((0, 0))\n"
+            "    if feats.ndim == 1 and feats.size > 0:\n"
+            "        feats = feats.reshape(-1, 1)\n\n"
+            "    n_rows = theta.shape[0] if theta.ndim >= 2 else 0\n"
+            "    if bank.valid_mask is not None and np.asarray(bank.valid_mask).size == n_rows and n_rows > 0:\n"
+            "        valid_mask = np.asarray(bank.valid_mask, dtype=bool).ravel()\n"
+            "    else:\n"
+            "        valid_mask = np.ones(n_rows, dtype=bool)\n"
+            "    n_sims_total = int(bank.n_sims) if (bank.n_sims is not None and int(bank.n_sims) > 0) else n_rows\n"
+            "    n_val = int(bank.n_valid) if bank.n_valid is not None else int(np.sum(valid_mask))\n"
+            "    n_inv = max(0, n_sims_total - n_val)\n\n"
+            "    theta_valid = theta[valid_mask] if (n_rows > 0 and valid_mask.size == n_rows and np.any(valid_mask)) else theta\n"
+            "    p_names = list(bank.param_names or [])\n"
+            "    if theta_valid.ndim == 2 and theta_valid.shape[0] > 0 and theta_valid.shape[1] > 0:\n"
+            "        dim = theta_valid.shape[1]\n"
+            "        fig, axes = plt.subplots(1, dim + 1, figsize=(3.6 * (dim + 1), 3.2), squeeze=False)\n"
+            "        for d in range(dim):\n"
+            "            ax = axes[0, d]\n"
+            "            col = theta_valid[:, d]\n"
+            "            col = col[np.isfinite(col)]\n"
+            "            if col.size > 0:\n"
+            "                ax.hist(col, bins=min(25, max(5, col.size // 3)), color='C0', alpha=0.8, edgecolor='k', lw=0.4)\n"
+            "            ax.set_title(p_names[d] if d < len(p_names) else f'theta_{d}')\n"
+            "            ax.set_ylabel('Count')\n"
+            "        ax_mask = axes[0, dim]\n"
+            "        ax_mask.bar(['Valid', 'Invalid'], [n_val, n_inv], color=['C2', 'C3'], alpha=0.85)\n"
+            "        ax_mask.set_title('Simulation Validity')\n"
+            "        fig.tight_layout()\n"
+            "    else:\n"
+            "        print('No parameter samples available to plot.')\n\n"
+            "    f_names = list(bank.feature_names or [])\n"
+            "    feats_valid = (\n"
+            "        feats[valid_mask]\n"
+            "        if (feats.ndim >= 2 and feats.shape[0] == n_rows and valid_mask.size == n_rows and np.any(valid_mask))\n"
+            "        else feats\n"
+            "    )\n"
+            "    if feats_valid.ndim == 2 and feats_valid.shape[0] > 0 and feats_valid.shape[1] > 0:\n"
+            "        n_show = min(6, feats_valid.shape[1])\n"
+            "        fig_f, axes_f = plt.subplots(1, n_show, figsize=(3.2 * n_show, 2.8), squeeze=False)\n"
+            "        for j in range(n_show):\n"
+            "            ax = axes_f[0, j]\n"
+            "            col = feats_valid[:, j]\n"
+            "            col = col[np.isfinite(col)]\n"
+            "            if col.size > 0:\n"
+            "                ax.hist(col, bins=min(25, max(5, col.size // 3)), color='C1', alpha=0.8, edgecolor='k', lw=0.4)\n"
+            "            ax.set_title(f_names[j] if j < len(f_names) else f'feature_{j}')\n"
+            "        fig_f.tight_layout()\n"
+            "    elif feats_valid.ndim == 3 and feats_valid.shape[0] > 0 and feats_valid.shape[1] > 0 and feats_valid.shape[2] > 0:\n"
+            "        print('token_features_shape:', tuple(feats_valid.shape))\n"
+            "        n_show = min(6, feats_valid.shape[2])\n"
+            "        fig_f, axes_f = plt.subplots(1, n_show, figsize=(3.2 * n_show, 2.8), squeeze=False)\n"
+            "        for j in range(n_show):\n"
+            "            ax = axes_f[0, j]\n"
+            "            col = feats_valid[:, :, j].ravel()\n"
+            "            col = col[np.isfinite(col)]\n"
+            "            if col.size > 0:\n"
+            "                ax.hist(col, bins=min(25, max(5, col.size // 3)), color='C1', alpha=0.8, edgecolor='k', lw=0.4)\n"
+            "            ax.set_title(f'token_feat_{j}')\n"
+            "            ax.set_ylabel('Count')\n"
+            "        fig_f.tight_layout()\n"
+            "    else:\n"
+            "        print('No summary features available to plot.')\n"
+            "    plt.show()\n"
+        )
+
+
+class CdeTrainingLossNotebookGenerator(_SbiArtifactNotebookGenerator):
+    """Notebook viewer for ``TrainPosteriorCDE`` NLL training/validation curves."""
+
+    def get_notebook(self):
+        self.add_markdown_cell("# CDE Training Loss Curves")
+        self.add_markdown_cell(
+            "#### Run the cell below to inspect ``AmortizedPosterior`` metadata and "
+            "training vs. validation NLL curves across ensemble members.\n\n" + self._remote_hpc_note()
+        )
+        self.add_code_cell(self.render_code())
+        return self.notebook
+
+    def render_code(self):
+        out_dir = self._resolve_output_dir()
+        post_path = os.path.join(out_dir, "amortized_posterior.npz") if out_dir else ""
+        return (
+            "import os\n"
+            "import matplotlib.pyplot as plt\n"
+            "import numpy as np\n"
+            "from tvb.datatypes.inference import AmortizedPosterior\n\n"
+            "def _normalize_histories(meta_list, fallback_arr):\n"
+            "    if isinstance(meta_list, (list, tuple)) and len(meta_list) > 0:\n"
+            "        return [np.asarray(h, dtype=np.float64).ravel() for h in meta_list]\n"
+            "    if fallback_arr is None:\n"
+            "        return []\n"
+            "    arr = np.asarray(fallback_arr, dtype=np.float64)\n"
+            "    if arr.size == 0:\n"
+            "        return []\n"
+            "    if arr.ndim == 2:\n"
+            "        return [arr[i].ravel() for i in range(arr.shape[0])]\n"
+            "    return [arr.ravel()]\n\n"
+            f"post_path = {repr(post_path)}\n"
+            "if not post_path or not os.path.exists(post_path):\n"
+            "    print(f'AmortizedPosterior file not found: {post_path}')\n"
+            "else:\n"
+            "    post = AmortizedPosterior.from_file(post_path)\n"
+            "    print('estimator_kind:', post.estimator_kind)\n"
+            "    print('ensemble_size:', post.ensemble_size)\n"
+            "    print('backend_kind:', post.backend_kind)\n"
+            "    print('param_names:', list(post.param_names or []))\n\n"
+            "    meta = dict(post.training_metadata or {})\n"
+            "    train_curves = _normalize_histories(meta.get('loss_histories'), post.loss_history)\n"
+            "    val_curves = _normalize_histories(meta.get('val_loss_histories'), post.val_loss_history)\n"
+            "    n_members = max(len(train_curves), len(val_curves))\n\n"
+            "    if n_members == 0:\n"
+            "        print('No training or validation NLL history recorded.')\n"
+            "    else:\n"
+            "        fig, axes = plt.subplots(1, n_members, figsize=(4.5 * n_members, 3.5), squeeze=False)\n"
+            "        for idx in range(n_members):\n"
+            "            ax = axes[0, idx]\n"
+            "            tr = train_curves[idx] if idx < len(train_curves) else np.empty(0)\n"
+            "            va = val_curves[idx] if idx < len(val_curves) else np.empty(0)\n"
+            "            if tr.size > 0:\n"
+            "                ax.plot(np.arange(1, tr.size + 1), tr, label='Train NLL', lw=1.6)\n"
+            "            if va.size > 0:\n"
+            "                if tr.size > 0 and va.size != tr.size:\n"
+            "                    vx = np.linspace(1.0, float(tr.size), va.size)\n"
+            "                else:\n"
+            "                    vx = np.arange(1, va.size + 1)\n"
+            "                ax.plot(vx, va, label='Val NLL', ls='--', lw=1.6)\n"
+            "            ax.set_xlabel('Epoch')\n"
+            "            ax.set_ylabel('NLL')\n"
+            "            ax.set_title(f'Member {idx} ({post.estimator_kind})')\n"
+            "            if tr.size > 0 or va.size > 0:\n"
+            "                ax.legend(loc='best')\n"
+            "        fig.tight_layout()\n"
+            "        plt.show()\n"
+        )
+
+
+class CalibrationReportNotebookGenerator(_SbiArtifactNotebookGenerator):
+    """Notebook viewer for ``CalibratePosterior`` SBC and coverage diagnostics."""
+
+    def get_notebook(self):
+        self.add_markdown_cell("# Posterior Calibration Report (SBC & Coverage)")
+        self.add_markdown_cell(
+            "#### Run the cell below to plot empirical vs. nominal coverage, shrinkage vs. |z-score|, "
+            "and Simulation-Based Calibration (SBC) rank histograms.\n\n" + self._remote_hpc_note()
+        )
+        self.add_code_cell(self.render_code())
+        return self.notebook
+
+    def render_code(self):
+        out_dir = self._resolve_output_dir()
+        report_path = os.path.join(out_dir, "calibration_report.npz") if out_dir else ""
+        return (
+            "import os\n"
+            "import matplotlib.pyplot as plt\n"
+            "import numpy as np\n"
+            "from tvb.datatypes.inference import PosteriorCalibrationReport\n"
+            "from tvb.inference import calibration_plot, sbc_histogram\n\n"
+            f"report_path = {repr(report_path)}\n"
+            "if not report_path or not os.path.exists(report_path):\n"
+            "    print(f'PosteriorCalibrationReport file not found: {report_path}')\n"
+            "else:\n"
+            "    report = PosteriorCalibrationReport.from_file(report_path)\n"
+            "    print('param_names:', list(report.param_names or []))\n"
+            "    print('n_calibration:', report.n_calibration, 'n_posterior_samples:', report.n_posterior_samples)\n"
+            "    if report.ks_pvalues is not None and np.asarray(report.ks_pvalues).size > 0:\n"
+            "        print('ks_pvalues:', np.asarray(report.ks_pvalues))\n"
+            "    if report.coverage_levels is not None and np.asarray(report.coverage_levels).size > 0:\n"
+            "        print('coverage_levels:', np.asarray(report.coverage_levels))\n"
+            "        if report.central_coverage is not None:\n"
+            "            print('central_coverage:', np.asarray(report.central_coverage))\n"
+            "        if report.hpd_coverage is not None:\n"
+            "            print('hpd_coverage:', np.asarray(report.hpd_coverage))\n"
+            "    if report.shrinkage is not None and np.asarray(report.shrinkage).size > 0:\n"
+            "        print('mean_shrinkage:', np.nanmean(np.asarray(report.shrinkage), axis=0))\n"
+            "    if report.zscore is not None and np.asarray(report.zscore).size > 0:\n"
+            "        print('mean_abs_zscore:', np.nanmean(np.abs(np.asarray(report.zscore)), axis=0))\n\n"
+            "    ranks = np.asarray(report.sbc_ranks) if getattr(report, 'sbc_ranks', None) is not None else np.empty((0,))\n"
+            "    if ranks.size > 0:\n"
+            "        calibration_plot(report)\n"
+            "        if int(report.n_posterior_samples or 0) > 0:\n"
+            "            nb = min(20, max(5, int((report.n_calibration or 10) // 10) or 10))\n"
+            "            sbc_histogram(\n"
+            "                ranks,\n"
+            "                n_posterior_samples=int(report.n_posterior_samples),\n"
+            "                n_bins=nb,\n"
+            "                plot=True,\n"
+            "                param_names=list(report.param_names or []) or None,\n"
+            "            )\n"
+            "    else:\n"
+            "        print('No SBC ranks available for calibration plots.')\n"
+            "    plt.show()\n"
+        )
+
+
+class PosteriorResultNotebookGenerator(_SbiArtifactNotebookGenerator):
+    """Notebook viewer for ``InferPosterior`` pairplots and active subspace analysis."""
+
+    def get_notebook(self):
+        self.add_markdown_cell("# Posterior Pairplot & Active Subspace")
+        self.add_markdown_cell(
+            "#### Run the cell below to visualize 1D/2D posterior marginals (with optional ``true_theta``) "
+            "and active subspace eigenspectrum diagnostics.\n\n" + self._remote_hpc_note()
+        )
+        self.add_code_cell(self.render_code())
+        return self.notebook
+
+    def render_code(self):
+        out_dir = self._resolve_output_dir()
+        result_path = os.path.join(out_dir, "posterior_result.npz") if out_dir else ""
+        true_theta_path = os.path.join(out_dir, "true_theta.npy") if out_dir else ""
+        return (
+            "import os\n"
+            "import matplotlib.pyplot as plt\n"
+            "import numpy as np\n"
+            "from tvb.datatypes.inference import PosteriorResult\n"
+            "from tvb.inference import pairplot\n\n"
+            f"result_path = {repr(result_path)}\n"
+            f"true_theta_path = {repr(true_theta_path)}\n"
+            "if not result_path or not os.path.exists(result_path):\n"
+            "    print(f'PosteriorResult file not found: {result_path}')\n"
+            "else:\n"
+            "    result = PosteriorResult.from_file(result_path)\n"
+            "    true_theta = np.load(true_theta_path, allow_pickle=False) if (true_theta_path and os.path.exists(true_theta_path)) else None\n"
+            "    p_names = list(result.param_names or [])\n"
+            "    print('param_names:', p_names)\n"
+            "    print('posterior_mean:', result.posterior_mean)\n"
+            "    print('posterior_std:', result.posterior_std)\n"
+            "    print('map_estimate:', result.map_estimate)\n\n"
+            "    samples = np.asarray(result.samples, dtype=np.float64) if result.samples is not None else np.empty((0, 0))\n"
+            "    if samples.ndim == 1 and samples.size > 0:\n"
+            "        samples = samples.reshape(-1, 1)\n"
+            "    if samples.ndim == 2 and samples.shape[0] > 0:\n"
+            "        samples = samples[np.all(np.isfinite(samples), axis=1)]\n"
+            "    if samples.ndim == 2 and samples.shape[0] > 0 and samples.shape[1] > 0:\n"
+            "        pairplot(samples, true_theta=true_theta, param_names=p_names or None)\n"
+            "    else:\n"
+            "        print('No finite posterior samples available for pairplot.')\n\n"
+            "    eigvals = (\n"
+            "        np.asarray(result.active_eigenvalues, dtype=np.float64).ravel()\n"
+            "        if result.active_eigenvalues is not None\n"
+            "        else np.empty(0, dtype=np.float64)\n"
+            "    )\n"
+            "    if eigvals.size > 0 and np.all(np.isfinite(eigvals)):\n"
+            "        eigvecs = (\n"
+            "            np.asarray(result.active_eigenvectors, dtype=np.float64)\n"
+            "            if result.active_eigenvectors is not None\n"
+            "            else np.empty((0, 0), dtype=np.float64)\n"
+            "        )\n"
+            "        n_panels = 2 if eigvecs.ndim == 2 and eigvecs.size > 0 else 1\n"
+            "        fig_as, axes_as = plt.subplots(1, n_panels, figsize=(4.5 * n_panels, 3.6), squeeze=False)\n"
+            "        ax_scree = axes_as[0, 0]\n"
+            "        xpos = np.arange(eigvals.size)\n"
+            "        ax_scree.bar(xpos, eigvals, color='C0', alpha=0.85, edgecolor='k', lw=0.4)\n"
+            "        ax_scree.set_xticks(xpos)\n"
+            "        ax_scree.set_xticklabels([f'AS{k}' for k in xpos])\n"
+            "        ax_scree.set_ylabel('Eigenvalue')\n"
+            "        ax_scree.set_title('Active Subspace Scree')\n"
+            "        if n_panels == 2:\n"
+            "            ax_vec = axes_as[0, 1]\n"
+            "            im = ax_vec.imshow(eigvecs, aspect='auto', cmap='RdBu_r')\n"
+            "            fig_as.colorbar(im, ax=ax_vec)\n"
+            "            ax_vec.set_xlabel('Active mode')\n"
+            "            if p_names and len(p_names) == eigvecs.shape[0]:\n"
+            "                ax_vec.set_yticks(np.arange(len(p_names)))\n"
+            "                ax_vec.set_yticklabels(p_names)\n"
+            "            ax_vec.set_title('Active Eigenvectors')\n"
+            "        fig_as.tight_layout()\n"
+            "    plt.show()\n"
+        )
+
+
+def _clean_component_path(component_path):
+    """Normalize a relative or absolute component file path into a dotted Python module path."""
+    if not isinstance(component_path, str):
+        return None
+    norm = component_path.strip().replace("\\", "/")
+    if not norm or not norm.endswith(".py"):
+        return None
+    if ".." in norm.split("/"):
+        return None
+    norm = norm[:-3]
+    marker = "xai_components/"
+    idx = norm.rfind(marker)
+    if idx != -1:
+        norm = norm[idx:]
+    norm = norm.lstrip("./").strip("/")
+    if not norm:
+        return None
+    module_name = norm.replace("/", ".").strip(".")
+    if (
+        not module_name
+        or not module_name.startswith("xai_components.")
+        or any(not part.isidentifier() for part in module_name.split("."))
+    ):
+        return None
+    return module_name
+
+
 def determine_component_class(component_name, component_path):
+    if not component_name:
+        return None
+    module_name = _clean_component_path(component_path)
+    if module_name is None:
+        LOGGER.error(f"Invalid component path provided for {component_name}: {component_path!r}")
+        return None
     try:
-        component_module = importlib.import_module(component_path.replace('/', '.')[:-3])
-        component_class = getattr(component_module, component_name)
-        return component_class
-    except ModuleNotFoundError as e:
+        component_module = importlib.import_module(module_name)
+        return getattr(component_module, component_name)
+    except (ModuleNotFoundError, ImportError) as e:
         LOGGER.error(f"Module not found while loading {component_path}: {e}")
-    except AttributeError:
+    except (AttributeError, ValueError, TypeError):
         LOGGER.error(f"Class {component_name} not found in module {component_path}.")
 
     return None

@@ -1,0 +1,13 @@
+{
+    "description": "Assemble and configure a Mosaic NetworkSet from subnetworks and inter-subnetwork projections, optionally slicing weights and lengths from a whole-brain TVB Connectivity.",
+    "arguments": {
+        "subnets": "Single Subnetwork or list of Subnetwork instances composing the mosaic network.",
+        "projections": "Optional list of InterProjection instances, single InterProjection, or connectivity projection specs.",
+        "connectivity": "Optional TVB Connectivity; when provided, constructs the NetworkSet via NetworkSet.from_connectivity(...).",
+        "conduction_speed": "Optional override conduction speed in mm/ms when slicing from Connectivity.",
+        "intra_coupling": "Optional default coupling function for auto-generated intra-subnetwork projections.",
+        "inter_coupling": "Optional default coupling function for auto-generated inter-subnetwork projections.",
+        "network_set": "Output configured Mosaic NetworkSet instance.",
+        "sweep_params": "Output deterministic ordered list of available sweepable parameter keys for the assembled NetworkSet."
+    }
+}

@@ -1,0 +1,9 @@
+{
+    "description": "Component able to store TVB simulation and inference datatypes to an EBRAINS Data Bucket.\nSupports TimeSeries, NetworkSet, SimulationBank, AmortizedPosterior, PosteriorCalibrationReport, and PosteriorResult in 'npz' or 'h5' format.",
+    "arguments": {
+        "data_to_store": "Single datatype or (possibly nested) list of datatypes to store.",
+        "bucket_name": "Target EBRAINS Bucket name.",
+        "folder_path": "Destination folder prefix inside the Bucket.",
+        "format": "Output serialization format: 'npz' (default) or 'h5'."
+    }
+}

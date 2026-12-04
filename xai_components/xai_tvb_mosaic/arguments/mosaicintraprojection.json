@@ -1,0 +1,17 @@
+{
+    "description": "Build a Mosaic IntraProjection defining recurrent coupling weights, delays, and coupling function among nodes within a single Subnetwork.",
+    "arguments": {
+        "source_cvar": "Source state-variable index, name string, or list of indices/names to read from source nodes.",
+        "target_cvar": "Target state-variable index, name string, or list of indices/names receiving coupled input.",
+        "weights": "Sparse CSR matrix, 2D array/list, or literal string specifying connection weights (post x pre).",
+        "lengths": "Optional sparse CSR matrix, 2D array/list, or literal string specifying tract lengths in mm.",
+        "scale": "Global scalar multiplier applied to projection weights (default: 1.0).",
+        "target_scales": "Optional per-target-cvar scaling factors.",
+        "cv": "Conduction velocity in mm/ms used with tract lengths to compute integer delays.",
+        "dt": "Optional explicit time step dt (ms) for delay discretization.",
+        "cfun": "Coupling function instance (TVB classic or Mosaic coupling; optional).",
+        "previous_projections": "Optional upstream list of projections to append to without mutating the caller list.",
+        "intraProjection": "Output configured Mosaic IntraProjection instance.",
+        "projections_list": "Output list extending previous_projections with the new IntraProjection."
+    }
+}

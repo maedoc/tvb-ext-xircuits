@@ -1,0 +1,12 @@
+{
+    "description": "Create a BoxUniform prior over closed intervals [low, high] and optionally append it to an upstream list of priors.",
+    "arguments": {
+        "name": "Parameter name string or list of parameter names (default: 'theta_0').",
+        "low": "Lower bound scalar, list, or array for uniform sampling.",
+        "high": "Upper bound scalar, list, or array for uniform sampling (strictly greater than low).",
+        "transform": "Optional bijective parameter transform name or list (default: 'identity').",
+        "previous_priors": "Optional upstream list of marginal priors to extend without mutating caller inputs.",
+        "prior": "Output BoxUniform prior instance.",
+        "priors_list": "Output list extending previous_priors with the new prior."
+    }
+}

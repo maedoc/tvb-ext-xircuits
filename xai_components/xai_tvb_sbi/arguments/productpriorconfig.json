@@ -1,0 +1,10 @@
+{
+    "description": "Combine marginal priors (list, dict mapping names to priors, or single prior) into a unified ProductPrior.",
+    "arguments": {
+        "priors": "List of marginal priors, dictionary mapping parameter names to priors, or single prior instance.",
+        "param_names": "Optional explicit list of parameter names overriding individual prior names.",
+        "transforms": "Optional list of parameter transform specifications aligned with the combined dimensions.",
+        "product_prior": "Output ProductPrior instance (with deep-copied marginals).",
+        "param_names_out": "Output list of ordered parameter names from product_prior."
+    }
+}

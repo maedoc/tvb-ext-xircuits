@@ -1,0 +1,14 @@
+{
+    "description": "Create a Gaussian Normal prior, or a TruncatedNormal prior when both low and high bounds are provided (low < high).",
+    "arguments": {
+        "name": "Parameter name string or list of parameter names (default: 'theta_0').",
+        "mu": "Gaussian mean parameter(s).",
+        "sigma": "Positive Gaussian standard deviation parameter(s).",
+        "low": "Optional lower truncation bound (must be paired with high, match mu.shape or broadcast from scalar, and satisfy low < high).",
+        "high": "Optional upper truncation bound (must be paired with low, match mu.shape or broadcast from scalar, and satisfy low < high).",
+        "transform": "Optional parameter transform name or list (default: 'identity').",
+        "previous_priors": "Optional upstream list of marginal priors to extend without mutating caller inputs.",
+        "prior": "Output Normal or TruncatedNormal prior instance.",
+        "priors_list": "Output list extending previous_priors with the new prior."
+    }
+}

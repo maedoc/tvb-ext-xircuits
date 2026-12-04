@@ -1,0 +1,3931 @@
+{
+    "id": "39d0ccde-2714-5646-9042-230ec173f6ec",
+    "offsetX": 0,
+    "offsetY": 0,
+    "zoom": 100,
+    "gridSize": 0,
+    "layers": [
+        {
+            "id": "68036d7c-af33-5475-9f75-798ed6344f83",
+            "type": "diagram-links",
+            "isSvg": true,
+            "transformed": true,
+            "models": {
+                "b6cd042a-adbf-5fb5-85b9-f814acb4a61f": {
+                    "id": "b6cd042a-adbf-5fb5-85b9-f814acb4a61f",
+                    "type": "triangle-link",
+                    "selected": false,
+                    "source": "974dd518-19a0-5fdd-aed8-65639e8d8d55",
+                    "sourcePort": "740dfc8b-b47b-5a3f-be62-d90dbf127de6",
+                    "target": "3409fc1c-7305-5939-8c6e-92e1cfa44e2b",
+                    "targetPort": "7169898f-3e8b-510c-8fa2-e9f015a3cd57",
+                    "points": [
+                        {
+                            "id": "bd2a3d33-c59e-55ba-ac3c-e23f32539b8f",
+                            "type": "point",
+                            "x": 108,
+                            "y": 136
+                        },
+                        {
+                            "id": "3c6457a5-468a-55b7-a197-1efa852cb6bb",
+                            "type": "point",
+                            "x": 230,
+                            "y": 136
+                        }
+                    ],
+                    "labels": [],
+                    "width": 3,
+                    "color": "gray",
+                    "curvyness": 50,
+                    "selectedColor": "rgb(0,192,255)"
+                },
+                "66571f17-5bde-5693-9bb6-c7e27b9b45ca": {
+                    "id": "66571f17-5bde-5693-9bb6-c7e27b9b45ca",
+                    "type": "triangle-link",
+                    "selected": false,
+                    "source": "3409fc1c-7305-5939-8c6e-92e1cfa44e2b",
+                    "sourcePort": "2b185351-b6da-5fd0-af97-dd70865ddeb5",
+                    "target": "e62be1b0-3922-5106-9e8e-47f6f0c71a58",
+                    "targetPort": "89ff24ba-0c07-5df2-9e31-87362932eae7",
+                    "points": [
+                        {
+                            "id": "d2029575-0c96-5575-909d-e06d849457b9",
+                            "type": "point",
+                            "x": 458,
+                            "y": 136
+                        },
+                        {
+                            "id": "a1229fe9-9ae6-5ca6-82c2-0751bc2b5c23",
+                            "type": "point",
+                            "x": 230,
+                            "y": 356
+                        }
+                    ],
+                    "labels": [],
+                    "width": 3,
+                    "color": "gray",
+                    "curvyness": 50,
+                    "selectedColor": "rgb(0,192,255)"
+                },
+                "04912d74-7a39-535a-984d-3f8988a2a6b1": {
+                    "id": "04912d74-7a39-535a-984d-3f8988a2a6b1",
+                    "type": "triangle-link",
+                    "selected": false,
+                    "source": "e62be1b0-3922-5106-9e8e-47f6f0c71a58",
+                    "sourcePort": "f9ae41b5-4bbb-5ebc-9057-616f8bafba2b",
+                    "target": "1debc549-8722-5240-b63d-ce6aabeb4526",
+                    "targetPort": "942d20a9-403c-5e4b-8fd3-20379b73fa6e",
+                    "points": [
+                        {
+                            "id": "1fe43d4c-dec2-5fd9-8fbf-b9cdfb0c63d9",
+                            "type": "point",
+                            "x": 458,
+                            "y": 356
+                        },
+                        {
+                            "id": "6816507e-704f-5749-9fe2-a1f611b97b0e",
+                            "type": "point",
+                            "x": 230,
+                            "y": 716
+                        }
+                    ],
+                    "labels": [],
+                    "width": 3,
+                    "color": "gray",
+                    "curvyness": 50,
+                    "selectedColor": "rgb(0,192,255)"
+                },
+                "ec008b7c-c1c8-54ed-a824-8f7dcefd3457": {
+                    "id": "ec008b7c-c1c8-54ed-a824-8f7dcefd3457",
+                    "type": "triangle-link",
+                    "selected": false,
+                    "source": "1debc549-8722-5240-b63d-ce6aabeb4526",
+                    "sourcePort": "2ad89f92-7f06-505b-a28d-00648916c38e",
+                    "target": "dc104138-0701-5d2f-947b-4d66453a8f97",
+                    "targetPort": "ccb139fd-9752-5bf1-949d-147aed6a4306",
+                    "points": [
+                        {
+                            "id": "284347b9-488a-557f-91f4-4fb95ee4f8a6",
+                            "type": "point",
+                            "x": 458,
+                            "y": 716
+                        },
+                        {
+                            "id": "c31d53d2-4e3b-5807-86de-0feb43142a10",
+                            "type": "point",
+                            "x": 630,
+                            "y": 136
+                        }
+                    ],
+                    "labels": [],
+                    "width": 3,
+                    "color": "gray",
+                    "curvyness": 50,
+                    "selectedColor": "rgb(0,192,255)"
+                },
+                "fae47914-c951-5b64-8ac2-47884ac2a0e8": {
+                    "id": "fae47914-c951-5b64-8ac2-47884ac2a0e8",
+                    "type": "triangle-link",
+                    "selected": false,
+                    "source": "dc104138-0701-5d2f-947b-4d66453a8f97",
+                    "sourcePort": "028d9a04-1bfa-5f4e-800a-8de04dcb6688",
+                    "target": "4c38c4b2-7cab-5d59-85c7-4e3d472f4421",
+                    "targetPort": "31faf71e-3a6d-5bac-876f-bf76f4839171",
+                    "points": [
+                        {
+                            "id": "94c19a06-d18b-50ae-81c1-a058008f9f3a",
+                            "type": "point",
+                            "x": 858,
+                            "y": 136
+                        },
+                        {
+                            "id": "fe7f6ec0-0688-5d4d-a76c-efac6729c3cc",
+                            "type": "point",
+                            "x": 990,
+                            "y": 136
+                        }
+                    ],
+                    "labels": [],
+                    "width": 3,
+                    "color": "gray",
+                    "curvyness": 50,
+                    "selectedColor": "rgb(0,192,255)"
+                },
+                "3438d24d-a198-5fa3-95d8-6720753be411": {
+                    "id": "3438d24d-a198-5fa3-95d8-6720753be411",
+                    "type": "triangle-link",
+                    "selected": false,
+                    "source": "4c38c4b2-7cab-5d59-85c7-4e3d472f4421",
+                    "sourcePort": "da7af95a-f1bc-574c-aea5-eef55f25082e",
+                    "target": "29fe7abc-4ce0-5d16-9234-27d8a87bb68f",
+                    "targetPort": "ff768f74-9dbb-5fc4-a6c4-201424a93a12",
+                    "points": [
+                        {
+                            "id": "7a5c5fc8-58ee-5c15-90fa-f44c7402f13c",
+                            "type": "point",
+                            "x": 1218,
+                            "y": 136
+                        },
+                        {
+                            "id": "8d392466-57e0-523c-adab-ee347f884ab1",
+                            "type": "point",
+                            "x": 1350,
+                            "y": 136
+                        }
+                    ],
+                    "labels": [],
+                    "width": 3,
+                    "color": "gray",
+                    "curvyness": 50,
+                    "selectedColor": "rgb(0,192,255)"
+                },
+                "0b532e0b-e362-546d-adb0-d13fdbce8f03": {
+                    "id": "0b532e0b-e362-546d-adb0-d13fdbce8f03",
+                    "type": "triangle-link",
+                    "selected": false,
+                    "source": "29fe7abc-4ce0-5d16-9234-27d8a87bb68f",
+                    "sourcePort": "47827712-fe4a-50f0-90de-0dba0f8289c6",
+                    "target": "9d0db89d-d140-54dc-ba1d-899b2149a74e",
+                    "targetPort": "9e134515-fb10-5c83-b866-de4bc597309e",
+                    "points": [
+                        {
+                            "id": "624038a8-7f37-50e3-bed1-20ec42a48481",
+                            "type": "point",
+                            "x": 1578,
+                            "y": 136
+                        },
+                        {
+                            "id": "4f4faf25-ae6f-51cb-8502-ba5a8e533f98",
+                            "type": "point",
+                            "x": 1710,
+                            "y": 136
+                        }
+                    ],
+                    "labels": [],
+                    "width": 3,
+                    "color": "gray",
+                    "curvyness": 50,
+                    "selectedColor": "rgb(0,192,255)"
+                },
+                "06431dae-1124-5cae-861b-367c7f3de6ea": {
+                    "id": "06431dae-1124-5cae-861b-367c7f3de6ea",
+                    "type": "triangle-link",
+                    "selected": false,
+                    "source": "9d0db89d-d140-54dc-ba1d-899b2149a74e",
+                    "sourcePort": "45654e70-fd16-5bad-a4fb-224522e0715b",
+                    "target": "9c94f4fa-2bfc-5166-b9ca-4afc6e555ad2",
+                    "targetPort": "a73b1a1d-349d-5533-ba85-86d016475b05",
+                    "points": [
+                        {
+                            "id": "b94cde7c-6dec-5c3e-9b87-b1f59a7cb9a1",
+                            "type": "point",
+                            "x": 1938,
+                            "y": 136
+                        },
+                        {
+                            "id": "673063d1-8cc9-5273-9d36-e7be0ecd50d9",
+                            "type": "point",
+                            "x": 1710,
+                            "y": 376
+                        }
+                    ],
+                    "labels": [],
+                    "width": 3,
+                    "color": "gray",
+                    "curvyness": 50,
+                    "selectedColor": "rgb(0,192,255)"
+                },
+                "4e59adfd-aa88-5815-90aa-9ab38252328c": {
+                    "id": "4e59adfd-aa88-5815-90aa-9ab38252328c",
+                    "type": "triangle-link",
+                    "selected": false,
+                    "source": "9c94f4fa-2bfc-5166-b9ca-4afc6e555ad2",
+                    "sourcePort": "e94fd00c-c74b-5585-801b-1eb3c480f07e",
+                    "target": "8af6a9ec-2206-5e88-84a7-233e2fb9b072",
+                    "targetPort": "c9379dac-6867-5fdd-a57a-5a3db9ca850e",
+                    "points": [
+                        {
+                            "id": "6e2eb592-aa07-582d-9d33-7730b11d1710",
+                            "type": "point",
+                            "x": 1938,
+                            "y": 376
+                        },
+                        {
+                            "id": "9a032709-97f7-5b7d-aa16-d61487219e67",
+                            "type": "point",
+                            "x": 2070,
+                            "y": 136
+                        }
+                    ],
+                    "labels": [],
+                    "width": 3,
+                    "color": "gray",
+                    "curvyness": 50,
+                    "selectedColor": "rgb(0,192,255)"
+                },
+                "c776e1be-fc2e-51b2-beba-9ff0f2db7e45": {
+                    "id": "c776e1be-fc2e-51b2-beba-9ff0f2db7e45",
+                    "type": "triangle-link",
+                    "selected": false,
+                    "source": "8af6a9ec-2206-5e88-84a7-233e2fb9b072",
+                    "sourcePort": "aa752568-eb80-54d4-83da-d020bbca13cf",
+                    "target": "f65fddb6-5e27-5a12-b4e0-ba6daf277264",
+                    "targetPort": "c611c518-a7b6-54cf-a629-57d125fc5a69",
+                    "points": [
+                        {
+                            "id": "c75ee8d7-cf85-5c56-a150-5dd195d35410",
+                            "type": "point",
+                            "x": 2298,
+                            "y": 136
+                        },
+                        {
+                            "id": "0ce54ddf-f0be-53b1-870d-7b4b78cb1d34",
+                            "type": "point",
+                            "x": 2430,
+                            "y": 136
+                        }
+                    ],
+                    "labels": [],
+                    "width": 3,
+                    "color": "gray",
+                    "curvyness": 50,
+                    "selectedColor": "rgb(0,192,255)"
+                },
+                "a1d64782-4d69-5d78-b6ab-d82976401f04": {
+                    "id": "a1d64782-4d69-5d78-b6ab-d82976401f04",
+                    "type": "parameter-link",
+                    "selected": false,
+                    "source": "73969be9-cb50-5060-8d12-79589150c7ef",
+                    "sourcePort": "51058ff9-902c-5177-8d69-c530131d87f2",
+                    "target": "dc104138-0701-5d2f-947b-4d66453a8f97",
+                    "targetPort": "9d4cbae4-202d-56f3-b960-42b43245d63a",
+                    "points": [
+                        {
+                            "id": "f2a30fe6-516a-5d38-b456-c928ca4d1b8f",
+                            "type": "point",
+                            "x": 570,
+                            "y": 180
+                        },
+                        {
+                            "id": "aba72baf-648a-5d43-9d4d-9a404fc69fbd",
+                            "type": "point",
+                            "x": 630,
+                            "y": 156
+                        }
+                    ],
+                    "labels": [],
+                    "width": 3,
+                    "color": "gray",
+                    "curvyness": 50,
+                    "selectedColor": "rgb(0,192,255)"
+                },
+                "584ec095-f83a-57a2-b994-f1d5b5bfe08c": {
+                    "id": "584ec095-f83a-57a2-b994-f1d5b5bfe08c",
+                    "type": "parameter-link",
+                    "selected": false,
+                    "source": "e62be1b0-3922-5106-9e8e-47f6f0c71a58",
+                    "sourcePort": "31494a37-0a5b-5dca-88d2-f756972edb5e",
+                    "target": "dc104138-0701-5d2f-947b-4d66453a8f97",
+                    "targetPort": "827617bb-ce29-5849-9aa6-7856e401b64c",
+                    "points": [
+                        {
+                            "id": "0b0dc23f-02d8-5cb3-9b2b-78b475f93600",
+                            "type": "point",
+                            "x": 458,
+                            "y": 376
+                        },
+                        {
+                            "id": "ccacf672-1d35-5b03-9382-f51cadf8f9a7",
+                            "type": "point",
+                            "x": 630,
+                            "y": 176
+                        }
+                    ],
+                    "labels": [],
+                    "width": 3,
+                    "color": "gray",
+                    "curvyness": 50,
+                    "selectedColor": "rgb(0,192,255)"
+                },
+                "812edf99-0104-5714-889b-f3e732e22c9a": {
+                    "id": "812edf99-0104-5714-889b-f3e732e22c9a",
+                    "type": "parameter-link",
+                    "selected": false,
+                    "source": "878a90df-ca3e-56a5-a00d-80d4713b906d",
+                    "sourcePort": "8af46e71-ebbb-5ecd-ba30-720fa4e4d651",
+                    "target": "dc104138-0701-5d2f-947b-4d66453a8f97",
+                    "targetPort": "53290cb4-99fc-5798-9aa6-b2d55b854be4",
+                    "points": [
+                        {
+                            "id": "aef6f0af-c2ed-562f-9510-df92b7482e09",
+                            "type": "point",
+                            "x": 570,
+                            "y": 300
+                        },
+                        {
+                            "id": "40441649-7423-550c-b2d7-9a42d9402125",
+                            "type": "point",
+                            "x": 630,
+                            "y": 216
+                        }
+                    ],
+                    "labels": [],
+                    "width": 3,
+                    "color": "gray",
+                    "curvyness": 50,
+                    "selectedColor": "rgb(0,192,255)"
+                },
+                "09b52d9a-2e4f-54a7-9639-1627f6f78cb2": {
+                    "id": "09b52d9a-2e4f-54a7-9639-1627f6f78cb2",
+                    "type": "parameter-link",
+                    "selected": false,
+                    "source": "a25a3eeb-dfe6-500d-a20b-4d6ebf619afe",
+                    "sourcePort": "b461338b-64a4-5c76-9883-7775972c31a9",
+                    "target": "dc104138-0701-5d2f-947b-4d66453a8f97",
+                    "targetPort": "0063215f-e704-5f10-a8f0-53e2bfdf6fae",
+                    "points": [
+                        {
+                            "id": "8139175c-a56e-53ac-a358-4a2a7420ed29",
+                            "type": "point",
+                            "x": 570,
+                            "y": 380
+                        },
+                        {
+                            "id": "1646e1d0-6b62-5c15-b3d7-0898268dd68d",
+                            "type": "point",
+                            "x": 630,
+                            "y": 236
+                        }
+                    ],
+                    "labels": [],
+                    "width": 3,
+                    "color": "gray",
+                    "curvyness": 50,
+                    "selectedColor": "rgb(0,192,255)"
+                },
+                "528ffb48-e101-59be-8a6e-d97128b7e6cb": {
+                    "id": "528ffb48-e101-59be-8a6e-d97128b7e6cb",
+                    "type": "parameter-link",
+                    "selected": false,
+                    "source": "6cf824f7-e844-527d-9e7e-4fc652a4fbd2",
+                    "sourcePort": "80563f05-c5e4-5878-8087-f2ce9bc4e28e",
+                    "target": "4c38c4b2-7cab-5d59-85c7-4e3d472f4421",
+                    "targetPort": "a33e7bb0-4639-5989-aae3-f4a3b01d993a",
+                    "points": [
+                        {
+                            "id": "3493c907-aad8-5faa-8d9f-7449bc291bce",
+                            "type": "point",
+                            "x": 930,
+                            "y": 180
+                        },
+                        {
+                            "id": "30690929-f3e1-58c6-9302-20a5b6c522c9",
+                            "type": "point",
+                            "x": 990,
+                            "y": 156
+                        }
+                    ],
+                    "labels": [],
+                    "width": 3,
+                    "color": "gray",
+                    "curvyness": 50,
+                    "selectedColor": "rgb(0,192,255)"
+                },
+                "5cd28869-a4af-5410-9335-aba1a6aa3e62": {
+                    "id": "5cd28869-a4af-5410-9335-aba1a6aa3e62",
+                    "type": "parameter-link",
+                    "selected": false,
+                    "source": "1debc549-8722-5240-b63d-ce6aabeb4526",
+                    "sourcePort": "f73bbccb-6a44-59a3-9218-e358b3d479f5",
+                    "target": "4c38c4b2-7cab-5d59-85c7-4e3d472f4421",
+                    "targetPort": "c5656abd-18a2-5b26-8dbd-18a8cddd7d34",
+                    "points": [
+                        {
+                            "id": "70754c36-e1da-5239-a990-fc4ed38eab2f",
+                            "type": "point",
+                            "x": 458,
+                            "y": 736
+                        },
+                        {
+                            "id": "128daf34-a558-50d0-8a88-0f071962340e",
+                            "type": "point",
+                            "x": 990,
+                            "y": 176
+                        }
+                    ],
+                    "labels": [],
+                    "width": 3,
+                    "color": "gray",
+                    "curvyness": 50,
+                    "selectedColor": "rgb(0,192,255)"
+                },
+                "72a0915d-0558-5d9a-96be-d11390c04861": {
+                    "id": "72a0915d-0558-5d9a-96be-d11390c04861",
+                    "type": "parameter-link",
+                    "selected": false,
+                    "source": "1b1b14a8-b725-5cf6-ba07-a02efecfec48",
+                    "sourcePort": "4321bce0-a969-5864-bb27-4051db3d07a5",
+                    "target": "4c38c4b2-7cab-5d59-85c7-4e3d472f4421",
+                    "targetPort": "63182938-79ea-5ea9-b42d-6bfa1989bdda",
+                    "points": [
+                        {
+                            "id": "15afb1ec-73fb-576d-93cf-c2f32b8ffe0a",
+                            "type": "point",
+                            "x": 930,
+                            "y": 300
+                        },
+                        {
+                            "id": "ce9c23ab-d0b2-51a0-ac9f-cfef85608faa",
+                            "type": "point",
+                            "x": 990,
+                            "y": 216
+                        }
+                    ],
+                    "labels": [],
+                    "width": 3,
+                    "color": "gray",
+                    "curvyness": 50,
+                    "selectedColor": "rgb(0,192,255)"
+                },
+                "35afc1f5-8105-5fb3-9282-95cebf8e9d53": {
+                    "id": "35afc1f5-8105-5fb3-9282-95cebf8e9d53",
+                    "type": "parameter-link",
+                    "selected": false,
+                    "source": "93954d1c-78e5-564c-ae3f-2f4c18230d77",
+                    "sourcePort": "aa05e7b2-ea05-5654-aaf8-791609677d6d",
+                    "target": "4c38c4b2-7cab-5d59-85c7-4e3d472f4421",
+                    "targetPort": "ad7dfbc1-583f-53c6-acea-07fd3776e342",
+                    "points": [
+                        {
+                            "id": "0396f325-5da8-5b23-aa3c-9d62b89c332a",
+                            "type": "point",
+                            "x": 930,
+                            "y": 380
+                        },
+                        {
+                            "id": "db4d4789-0fe2-556f-81a6-d7edee8b0d8a",
+                            "type": "point",
+                            "x": 990,
+                            "y": 236
+                        }
+                    ],
+                    "labels": [],
+                    "width": 3,
+                    "color": "gray",
+                    "curvyness": 50,
+                    "selectedColor": "rgb(0,192,255)"
+                },
+                "beb10ac1-29f7-5a51-8f9d-a28238c3953d": {
+                    "id": "beb10ac1-29f7-5a51-8f9d-a28238c3953d",
+                    "type": "parameter-link",
+                    "selected": false,
+                    "source": "dc104138-0701-5d2f-947b-4d66453a8f97",
+                    "sourcePort": "65bd020b-02e9-5957-8b4b-a4984d27ca69",
+                    "target": "4c38c4b2-7cab-5d59-85c7-4e3d472f4421",
+                    "targetPort": "b9af9987-ecd2-5926-ab50-dda3bdfb71c0",
+                    "points": [
+                        {
+                            "id": "8e9e5400-3418-52cd-983c-b53564f7b6a1",
+                            "type": "point",
+                            "x": 858,
+                            "y": 176
+                        },
+                        {
+                            "id": "57a4e751-d317-5451-8472-66b989248c1c",
+                            "type": "point",
+                            "x": 990,
+                            "y": 336
+                        }
+                    ],
+                    "labels": [],
+                    "width": 3,
+                    "color": "gray",
+                    "curvyness": 50,
+                    "selectedColor": "rgb(0,192,255)"
+                },
+                "88692817-b27d-5198-adaa-b5e61b1deafa": {
+                    "id": "88692817-b27d-5198-adaa-b5e61b1deafa",
+                    "type": "parameter-link",
+                    "selected": false,
+                    "source": "dc104138-0701-5d2f-947b-4d66453a8f97",
+                    "sourcePort": "af7de236-41e3-5b6f-9268-7bc0e7ab524e",
+                    "target": "29fe7abc-4ce0-5d16-9234-27d8a87bb68f",
+                    "targetPort": "1181aa37-7d81-5517-8fbf-3adfa59356ab",
+                    "points": [
+                        {
+                            "id": "9484ee5f-4a78-575a-a39c-5ac4355efc1f",
+                            "type": "point",
+                            "x": 858,
+                            "y": 156
+                        },
+                        {
+                            "id": "88b9f96b-748a-52e0-a773-7c927f8e17ae",
+                            "type": "point",
+                            "x": 1350,
+                            "y": 156
+                        }
+                    ],
+                    "labels": [],
+                    "width": 3,
+                    "color": "gray",
+                    "curvyness": 50,
+                    "selectedColor": "rgb(0,192,255)"
+                },
+                "bdc92e48-aa4b-58d0-8adb-d5725e210545": {
+                    "id": "bdc92e48-aa4b-58d0-8adb-d5725e210545",
+                    "type": "parameter-link",
+                    "selected": false,
+                    "source": "4c38c4b2-7cab-5d59-85c7-4e3d472f4421",
+                    "sourcePort": "c57fb7b8-cf42-52e0-9efd-a9c71cd56e27",
+                    "target": "29fe7abc-4ce0-5d16-9234-27d8a87bb68f",
+                    "targetPort": "4698f838-fe5d-550a-8459-f5b9cfb4de00",
+                    "points": [
+                        {
+                            "id": "1edd50e1-a398-5e31-9a5b-7b4c9a779c3d",
+                            "type": "point",
+                            "x": 1218,
+                            "y": 156
+                        },
+                        {
+                            "id": "01bf115f-afdf-59f5-9163-2a23690936a0",
+                            "type": "point",
+                            "x": 1350,
+                            "y": 176
+                        }
+                    ],
+                    "labels": [],
+                    "width": 3,
+                    "color": "gray",
+                    "curvyness": 50,
+                    "selectedColor": "rgb(0,192,255)"
+                },
+                "9d8d25d9-5528-5a98-b231-f2c307b6eee6": {
+                    "id": "9d8d25d9-5528-5a98-b231-f2c307b6eee6",
+                    "type": "parameter-link",
+                    "selected": false,
+                    "source": "a01766b1-344a-5d61-8926-a7c7fd2983b5",
+                    "sourcePort": "8b0d8995-146d-55dd-b881-79c9930d96cb",
+                    "target": "29fe7abc-4ce0-5d16-9234-27d8a87bb68f",
+                    "targetPort": "f6152353-aa23-5dbf-99b9-50a945c7c36e",
+                    "points": [
+                        {
+                            "id": "5d445606-da9e-5212-b2ce-7ccfda21c453",
+                            "type": "point",
+                            "x": 1290,
+                            "y": 220
+                        },
+                        {
+                            "id": "92ba01ec-c4ab-5d81-be18-c01df78ec812",
+                            "type": "point",
+                            "x": 1350,
+                            "y": 196
+                        }
+                    ],
+                    "labels": [],
+                    "width": 3,
+                    "color": "gray",
+                    "curvyness": 50,
+                    "selectedColor": "rgb(0,192,255)"
+                },
+                "db2fd6d7-de7f-5562-86d6-dfd21a4c73e0": {
+                    "id": "db2fd6d7-de7f-5562-86d6-dfd21a4c73e0",
+                    "type": "parameter-link",
+                    "selected": false,
+                    "source": "31bc4fe1-806e-5553-acb0-94b68c8b2512",
+                    "sourcePort": "d8b427a1-5a92-5be8-870e-3b9800db1ba3",
+                    "target": "29fe7abc-4ce0-5d16-9234-27d8a87bb68f",
+                    "targetPort": "71846c7b-f900-5d5b-a86a-bce624edc15f",
+                    "points": [
+                        {
+                            "id": "a774bcc3-5fc4-5c82-bcb4-d6cbf57db50f",
+                            "type": "point",
+                            "x": 1290,
+                            "y": 290
+                        },
+                        {
+                            "id": "c28f9ce7-05b5-5ba0-9045-693c73f8ea22",
+                            "type": "point",
+                            "x": 1350,
+                            "y": 216
+                        }
+                    ],
+                    "labels": [],
+                    "width": 3,
+                    "color": "gray",
+                    "curvyness": 50,
+                    "selectedColor": "rgb(0,192,255)"
+                },
+                "90f8d92d-ddaa-595b-8035-7d243e09394d": {
+                    "id": "90f8d92d-ddaa-595b-8035-7d243e09394d",
+                    "type": "parameter-link",
+                    "selected": false,
+                    "source": "4897af61-297c-5bc4-8dbe-1a44856dbf6b",
+                    "sourcePort": "c8ae5884-2b8a-59c2-a5f6-fecdcf36bb4b",
+                    "target": "29fe7abc-4ce0-5d16-9234-27d8a87bb68f",
+                    "targetPort": "ef8d7121-e733-501c-9ed6-d73975aeb3bf",
+                    "points": [
+                        {
+                            "id": "b5f4622a-2b79-561e-b647-3c3bc4b3be50",
+                            "type": "point",
+                            "x": 1290,
+                            "y": 360
+                        },
+                        {
+                            "id": "f8841ff9-b9f7-5ec9-ae4c-a41ed53d50bf",
+                            "type": "point",
+                            "x": 1350,
+                            "y": 236
+                        }
+                    ],
+                    "labels": [],
+                    "width": 3,
+                    "color": "gray",
+                    "curvyness": 50,
+                    "selectedColor": "rgb(0,192,255)"
+                },
+                "694b6508-e7e8-5f2d-b2f9-7355176ad070": {
+                    "id": "694b6508-e7e8-5f2d-b2f9-7355176ad070",
+                    "type": "parameter-link",
+                    "selected": false,
+                    "source": "1d689802-00c7-5808-a01a-69ae156d467d",
+                    "sourcePort": "f08bdc45-23eb-5e33-b915-bb865c7ff3c3",
+                    "target": "29fe7abc-4ce0-5d16-9234-27d8a87bb68f",
+                    "targetPort": "4d8ec61f-b658-5ab0-8f37-d31c1507d514",
+                    "points": [
+                        {
+                            "id": "3acb9bb8-f950-50df-bca4-0b1f756a535b",
+                            "type": "point",
+                            "x": 1230,
+                            "y": 430
+                        },
+                        {
+                            "id": "73bd3006-43ab-51f3-b5f3-74304673f7a1",
+                            "type": "point",
+                            "x": 1350,
+                            "y": 256
+                        }
+                    ],
+                    "labels": [],
+                    "width": 3,
+                    "color": "gray",
+                    "curvyness": 50,
+                    "selectedColor": "rgb(0,192,255)"
+                },
+                "11151e49-b3a0-5984-a251-f7f60c2b7483": {
+                    "id": "11151e49-b3a0-5984-a251-f7f60c2b7483",
+                    "type": "parameter-link",
+                    "selected": false,
+                    "source": "1d3a6b5f-8057-5a1d-a0e5-d56782e83105",
+                    "sourcePort": "e0f3a920-3c69-5da4-818e-c2e47c2e2d09",
+                    "target": "29fe7abc-4ce0-5d16-9234-27d8a87bb68f",
+                    "targetPort": "a8353411-023b-5d4f-81fd-7001377b6ef6",
+                    "points": [
+                        {
+                            "id": "8ffbdd6d-008c-5e22-8a46-7d78883b7309",
+                            "type": "point",
+                            "x": 1290,
+                            "y": 520
+                        },
+                        {
+                            "id": "c3a1b595-3367-5e3a-aa1b-ef95073a46a0",
+                            "type": "point",
+                            "x": 1350,
+                            "y": 296
+                        }
+                    ],
+                    "labels": [],
+                    "width": 3,
+                    "color": "gray",
+                    "curvyness": 50,
+                    "selectedColor": "rgb(0,192,255)"
+                },
+                "fde67a23-046a-5d05-91cf-57fecef2ffff": {
+                    "id": "fde67a23-046a-5d05-91cf-57fecef2ffff",
+                    "type": "parameter-link",
+                    "selected": false,
+                    "source": "4c38c4b2-7cab-5d59-85c7-4e3d472f4421",
+                    "sourcePort": "c1e1191c-7231-50c0-8f6e-e7ec4f6c98a4",
+                    "target": "9d0db89d-d140-54dc-ba1d-899b2149a74e",
+                    "targetPort": "200a56e3-ca7b-5031-9c45-8b3bfad6e044",
+                    "points": [
+                        {
+                            "id": "6cf08c6f-5bab-5669-b33d-60e9ab8a94f7",
+                            "type": "point",
+                            "x": 1218,
+                            "y": 176
+                        },
+                        {
+                            "id": "5b01e7d1-1e35-5b3f-be78-0b0a01ae8d48",
+                            "type": "point",
+                            "x": 1710,
+                            "y": 156
+                        }
+                    ],
+                    "labels": [],
+                    "width": 3,
+                    "color": "gray",
+                    "curvyness": 50,
+                    "selectedColor": "rgb(0,192,255)"
+                },
+                "0d0817c7-e68b-507d-b661-9468b8c8b3b3": {
+                    "id": "0d0817c7-e68b-507d-b661-9468b8c8b3b3",
+                    "type": "parameter-link",
+                    "selected": false,
+                    "source": "29fe7abc-4ce0-5d16-9234-27d8a87bb68f",
+                    "sourcePort": "948674fa-6e23-5b07-a469-f70383c26ab7",
+                    "target": "9d0db89d-d140-54dc-ba1d-899b2149a74e",
+                    "targetPort": "c957aa8b-5672-5638-bdb4-c1148e5a6fec",
+                    "points": [
+                        {
+                            "id": "0915d494-1f87-57a7-b342-fadc4873f360",
+                            "type": "point",
+                            "x": 1578,
+                            "y": 176
+                        },
+                        {
+                            "id": "b25f9d93-c9a5-53da-b17a-bac88715c237",
+                            "type": "point",
+                            "x": 1710,
+                            "y": 176
+                        }
+                    ],
+                    "labels": [],
+                    "width": 3,
+                    "color": "gray",
+                    "curvyness": 50,
+                    "selectedColor": "rgb(0,192,255)"
+                },
+                "d80676dc-4f6e-54cb-9fd4-71e657870575": {
+                    "id": "d80676dc-4f6e-54cb-9fd4-71e657870575",
+                    "type": "parameter-link",
+                    "selected": false,
+                    "source": "3409fc1c-7305-5939-8c6e-92e1cfa44e2b",
+                    "sourcePort": "147a4273-411f-5c9b-967c-f58320737b72",
+                    "target": "9d0db89d-d140-54dc-ba1d-899b2149a74e",
+                    "targetPort": "a770b56d-830a-5d3a-b487-a743f53e3c00",
+                    "points": [
+                        {
+                            "id": "50fee3ea-8a1d-5873-9839-f1467041edda",
+                            "type": "point",
+                            "x": 458,
+                            "y": 156
+                        },
+                        {
+                            "id": "88ed8090-c64d-556c-9c34-7d29ba67d16e",
+                            "type": "point",
+                            "x": 1710,
+                            "y": 196
+                        }
+                    ],
+                    "labels": [],
+                    "width": 3,
+                    "color": "gray",
+                    "curvyness": 50,
+                    "selectedColor": "rgb(0,192,255)"
+                },
+                "6a9d3076-a2bb-51e1-8e18-17faf92f6903": {
+                    "id": "6a9d3076-a2bb-51e1-8e18-17faf92f6903",
+                    "type": "parameter-link",
+                    "selected": false,
+                    "source": "21cf89c5-897d-531d-8968-4c6306c4ab92",
+                    "sourcePort": "5a712318-aa0c-579b-a145-714ebcf4ec1f",
+                    "target": "9c94f4fa-2bfc-5166-b9ca-4afc6e555ad2",
+                    "targetPort": "7f627f35-37ec-54d1-bc6d-96ddad8cefe7",
+                    "points": [
+                        {
+                            "id": "f514cb81-626f-5cfb-aaab-71fdbee8b635",
+                            "type": "point",
+                            "x": 1660,
+                            "y": 460
+                        },
+                        {
+                            "id": "c6f9d3f0-6e48-5954-a060-0a8fa1c1290f",
+                            "type": "point",
+                            "x": 1710,
+                            "y": 416
+                        }
+                    ],
+                    "labels": [],
+                    "width": 3,
+                    "color": "gray",
+                    "curvyness": 50,
+                    "selectedColor": "rgb(0,192,255)"
+                },
+                "3734fdd0-27e5-5457-8da2-bd5c5a9aa542": {
+                    "id": "3734fdd0-27e5-5457-8da2-bd5c5a9aa542",
+                    "type": "parameter-link",
+                    "selected": false,
+                    "source": "9d0db89d-d140-54dc-ba1d-899b2149a74e",
+                    "sourcePort": "8d77145f-1efe-5e29-a17d-74d2b267f5ef",
+                    "target": "8af6a9ec-2206-5e88-84a7-233e2fb9b072",
+                    "targetPort": "0deae0b0-6684-515e-a1af-022a823777fb",
+                    "points": [
+                        {
+                            "id": "c45406f3-abd4-5bf9-9fed-6dd2b39c1610",
+                            "type": "point",
+                            "x": 1938,
+                            "y": 156
+                        },
+                        {
+                            "id": "dccb9400-30a8-5f98-b1f5-eb0614325aac",
+                            "type": "point",
+                            "x": 2070,
+                            "y": 156
+                        }
+                    ],
+                    "labels": [],
+                    "width": 3,
+                    "color": "gray",
+                    "curvyness": 50,
+                    "selectedColor": "rgb(0,192,255)"
+                },
+                "76d0ef6e-02bf-531f-b31b-87f41f02953d": {
+                    "id": "76d0ef6e-02bf-531f-b31b-87f41f02953d",
+                    "type": "parameter-link",
+                    "selected": false,
+                    "source": "9c94f4fa-2bfc-5166-b9ca-4afc6e555ad2",
+                    "sourcePort": "ae394cce-e05e-5981-bcfe-b3232cd31a3a",
+                    "target": "8af6a9ec-2206-5e88-84a7-233e2fb9b072",
+                    "targetPort": "c3d950a9-c3b3-5020-932b-55f07bd410f6",
+                    "points": [
+                        {
+                            "id": "f1f89303-6875-5eec-9b6a-c642b1ed6aa2",
+                            "type": "point",
+                            "x": 1938,
+                            "y": 396
+                        },
+                        {
+                            "id": "0df9eda0-7da0-5ec7-909a-9960d4f64d00",
+                            "type": "point",
+                            "x": 2070,
+                            "y": 176
+                        }
+                    ],
+                    "labels": [],
+                    "width": 3,
+                    "color": "gray",
+                    "curvyness": 50,
+                    "selectedColor": "rgb(0,192,255)"
+                },
+                "3dca35d2-4ba7-5c54-a0ae-a72e2f0ff9d0": {
+                    "id": "3dca35d2-4ba7-5c54-a0ae-a72e2f0ff9d0",
+                    "type": "parameter-link",
+                    "selected": false,
+                    "source": "80dd04cf-c752-5be4-8a54-32b7be5c1f9e",
+                    "sourcePort": "3ab354cb-72c3-5259-96bd-974027ef1668",
+                    "target": "8af6a9ec-2206-5e88-84a7-233e2fb9b072",
+                    "targetPort": "d27f6563-1359-5b04-9dc5-a4242bd6f125",
+                    "points": [
+                        {
+                            "id": "8ac4dff1-5200-5e73-a1bf-d01a42c81ee4",
+                            "type": "point",
+                            "x": 2010,
+                            "y": 260
+                        },
+                        {
+                            "id": "b37945d8-303e-521d-bb9f-26bfc091c158",
+                            "type": "point",
+                            "x": 2070,
+                            "y": 196
+                        }
+                    ],
+                    "labels": [],
+                    "width": 3,
+                    "color": "gray",
+                    "curvyness": 50,
+                    "selectedColor": "rgb(0,192,255)"
+                },
+                "e1d70228-302e-5a99-9644-3c9168194e7f": {
+                    "id": "e1d70228-302e-5a99-9644-3c9168194e7f",
+                    "type": "parameter-link",
+                    "selected": false,
+                    "source": "dd4cc183-147c-5563-a189-64cf30490332",
+                    "sourcePort": "6709a682-0500-5f13-b53b-4a570468d6ef",
+                    "target": "8af6a9ec-2206-5e88-84a7-233e2fb9b072",
+                    "targetPort": "da996366-0178-5066-b450-bfd3d57800b5",
+                    "points": [
+                        {
+                            "id": "bed103cd-45cb-5a9b-8750-941b4df08e9c",
+                            "type": "point",
+                            "x": 2010,
+                            "y": 340
+                        },
+                        {
+                            "id": "cb3764ff-c19a-55fc-b71f-14fbfe914f46",
+                            "type": "point",
+                            "x": 2070,
+                            "y": 216
+                        }
+                    ],
+                    "labels": [],
+                    "width": 3,
+                    "color": "gray",
+                    "curvyness": 50,
+                    "selectedColor": "rgb(0,192,255)"
+                },
+                "887524eb-8d3b-567d-9feb-ffd091180366": {
+                    "id": "887524eb-8d3b-567d-9feb-ffd091180366",
+                    "type": "parameter-link",
+                    "selected": false,
+                    "source": "393d042f-c740-5964-9634-a96601819d11",
+                    "sourcePort": "d36b2bd3-1b9c-5e74-b2ea-2aee916374d9",
+                    "target": "8af6a9ec-2206-5e88-84a7-233e2fb9b072",
+                    "targetPort": "10242b4f-ac43-507c-93a5-e6c7f12e1a7a",
+                    "points": [
+                        {
+                            "id": "ebf57347-78b9-5498-be78-8471316b6284",
+                            "type": "point",
+                            "x": 2010,
+                            "y": 460
+                        },
+                        {
+                            "id": "f5f76b69-b98b-5890-959a-567987f4ddb7",
+                            "type": "point",
+                            "x": 2070,
+                            "y": 276
+                        }
+                    ],
+                    "labels": [],
+                    "width": 3,
+                    "color": "gray",
+                    "curvyness": 50,
+                    "selectedColor": "rgb(0,192,255)"
+                }
+            }
+        },
+        {
+            "id": "e142e18c-44f5-5f5b-8ca5-7e98f9e07054",
+            "type": "diagram-nodes",
+            "isSvg": false,
+            "transformed": true,
+            "models": {
+                "974dd518-19a0-5fdd-aed8-65639e8d8d55": {
+                    "id": "974dd518-19a0-5fdd-aed8-65639e8d8d55",
+                    "type": "custom-node",
+                    "selected": false,
+                    "extras": {
+                        "type": "Start",
+                        "borderColor": "rgb(0,192,255)"
+                    },
+                    "x": 40,
+                    "y": 100,
+                    "ports": [
+                        {
+                            "id": "740dfc8b-b47b-5a3f-be62-d90dbf127de6",
+                            "type": "default",
+                            "extras": {},
+                            "x": 100,
+                            "y": 128,
+                            "name": "out-0",
+                            "alignment": "right",
+                            "parentNode": "974dd518-19a0-5fdd-aed8-65639e8d8d55",
+                            "links": [
+                                "b6cd042a-adbf-5fb5-85b9-f814acb4a61f"
+                            ],
+                            "in": false,
+                            "label": "\u25b6",
+                            "varName": "\u25b6",
+                            "portType": "",
+                            "dataType": ""
+                        }
+                    ],
+                    "name": "Start",
+                    "color": "rgb(255,102,102)",
+                    "portsInOrder": [],
+                    "portsOutOrder": [
+                        "740dfc8b-b47b-5a3f-be62-d90dbf127de6"
+                    ]
+                },
+                "3409fc1c-7305-5939-8c6e-92e1cfa44e2b": {
+                    "id": "3409fc1c-7305-5939-8c6e-92e1cfa44e2b",
+                    "type": "custom-node",
+                    "selected": false,
+                    "extras": {
+                        "type": "debug",
+                        "path": "xai_components/xai_connectivity/connectivity.py",
+                        "description": null,
+                        "argumentDescriptions": {},
+                        "lineNo": [
+                            {
+                                "lineno": 15,
+                                "end_lineno": 40
+                            }
+                        ],
+                        "has_widget": false,
+                        "borderColor": "rgb(0,192,255)"
+                    },
+                    "x": 220,
+                    "y": 100,
+                    "ports": [
+                        {
+                            "id": "7169898f-3e8b-510c-8fa2-e9f015a3cd57",
+                            "type": "default",
+                            "extras": {},
+                            "x": 222,
+                            "y": 128,
+                            "name": "in-0",
+                            "alignment": "left",
+                            "parentNode": "3409fc1c-7305-5939-8c6e-92e1cfa44e2b",
+                            "links": [
+                                "b6cd042a-adbf-5fb5-85b9-f814acb4a61f"
+                            ],
+                            "in": true,
+                            "label": "\u25b6",
+                            "varName": "\u25b6",
+                            "portType": "",
+                            "dataType": ""
+                        },
+                        {
+                            "id": "2b185351-b6da-5fd0-af97-dd70865ddeb5",
+                            "type": "default",
+                            "extras": {},
+                            "x": 450,
+                            "y": 128,
+                            "name": "out-0",
+                            "alignment": "right",
+                            "parentNode": "3409fc1c-7305-5939-8c6e-92e1cfa44e2b",
+                            "links": [
+                                "66571f17-5bde-5693-9bb6-c7e27b9b45ca"
+                            ],
+                            "in": false,
+                            "label": "\u25b6",
+                            "varName": "\u25b6",
+                            "portType": "",
+                            "dataType": ""
+                        },
+                        {
+                            "id": "9e05f280-f830-5bb3-ba12-de1e744dc62c",
+                            "type": "default",
+                            "extras": {},
+                            "x": 222,
+                            "y": 148,
+                            "name": "parameter-string-file_path",
+                            "alignment": "left",
+                            "parentNode": "3409fc1c-7305-5939-8c6e-92e1cfa44e2b",
+                            "links": [],
+                            "in": true,
+                            "label": "file_path",
+                            "varName": "file_path",
+                            "portType": "",
+                            "dataType": "string"
+                        },
+                        {
+                            "id": "147a4273-411f-5c9b-967c-f58320737b72",
+                            "type": "default",
+                            "extras": {},
+                            "x": 450,
+                            "y": 148,
+                            "name": "parameter-out-Connectivity-connectivity",
+                            "alignment": "right",
+                            "parentNode": "3409fc1c-7305-5939-8c6e-92e1cfa44e2b",
+                            "links": [
+                                "d80676dc-4f6e-54cb-9fd4-71e657870575"
+                            ],
+                            "in": false,
+                            "label": "connectivity",
+                            "varName": "connectivity",
+                            "portType": "",
+                            "dataType": "Connectivity"
+                        }
+                    ],
+                    "name": "ConnectivityFromFile",
+                    "color": "rgb(85, 37, 130)",
+                    "portsInOrder": [
+                        "7169898f-3e8b-510c-8fa2-e9f015a3cd57",
+                        "9e05f280-f830-5bb3-ba12-de1e744dc62c"
+                    ],
+                    "portsOutOrder": [
+                        "2b185351-b6da-5fd0-af97-dd70865ddeb5",
+                        "147a4273-411f-5c9b-967c-f58320737b72"
+                    ]
+                },
+                "e62be1b0-3922-5106-9e8e-47f6f0c71a58": {
+                    "id": "e62be1b0-3922-5106-9e8e-47f6f0c71a58",
+                    "type": "custom-node",
+                    "selected": false,
+                    "extras": {
+                        "type": "debug",
+                        "path": "xai_components/xai_tvb_models/infinite_theta.py",
+                        "description": null,
+                        "argumentDescriptions": {},
+                        "lineNo": [
+                            {
+                                "lineno": 16,
+                                "end_lineno": 40
+                            }
+                        ],
+                        "has_widget": true,
+                        "borderColor": "rgb(0,192,255)"
+                    },
+                    "x": 220,
+                    "y": 320,
+                    "ports": [
+                        {
+                            "id": "89ff24ba-0c07-5df2-9e31-87362932eae7",
+                            "type": "default",
+                            "extras": {},
+                            "x": 222,
+                            "y": 348,
+                            "name": "in-0",
+                            "alignment": "left",
+                            "parentNode": "e62be1b0-3922-5106-9e8e-47f6f0c71a58",
+                            "links": [
+                                "66571f17-5bde-5693-9bb6-c7e27b9b45ca"
+                            ],
+                            "in": true,
+                            "label": "\u25b6",
+                            "varName": "\u25b6",
+                            "portType": "",
+                            "dataType": ""
+                        },
+                        {
+                            "id": "f9ae41b5-4bbb-5ebc-9057-616f8bafba2b",
+                            "type": "default",
+                            "extras": {},
+                            "x": 450,
+                            "y": 348,
+                            "name": "out-0",
+                            "alignment": "right",
+                            "parentNode": "e62be1b0-3922-5106-9e8e-47f6f0c71a58",
+                            "links": [
+                                "04912d74-7a39-535a-984d-3f8988a2a6b1"
+                            ],
+                            "in": false,
+                            "label": "\u25b6",
+                            "varName": "\u25b6",
+                            "portType": "",
+                            "dataType": ""
+                        },
+                        {
+                            "id": "d428dd3b-922c-5f39-ad53-4c3636533ee2",
+                            "type": "default",
+                            "extras": {},
+                            "x": 222,
+                            "y": 368,
+                            "name": "parameter-Union[float, numpy.ndarray]-tau",
+                            "alignment": "left",
+                            "parentNode": "e62be1b0-3922-5106-9e8e-47f6f0c71a58",
+                            "links": [],
+                            "in": true,
+                            "label": "tau",
+                            "varName": "tau",
+                            "portType": "",
+                            "dataType": "Union[float, numpy.ndarray]"
+                        },
+                        {
+                            "id": "f673f157-9524-59cc-98ad-402572c98c6f",
+                            "type": "default",
+                            "extras": {},
+                            "x": 222,
+                            "y": 388,
+                            "name": "parameter-Union[float, numpy.ndarray]-I",
+                            "alignment": "left",
+                            "parentNode": "e62be1b0-3922-5106-9e8e-47f6f0c71a58",
+                            "links": [],
+                            "in": true,
+                            "label": "I",
+                            "varName": "I",
+                            "portType": "",
+                            "dataType": "Union[float, numpy.ndarray]"
+                        },
+                        {
+                            "id": "ce5203fa-27ec-5b4a-8eb3-ba6cd5a67c77",
+                            "type": "default",
+                            "extras": {},
+                            "x": 222,
+                            "y": 408,
+                            "name": "parameter-Union[float, numpy.ndarray]-Delta",
+                            "alignment": "left",
+                            "parentNode": "e62be1b0-3922-5106-9e8e-47f6f0c71a58",
+                            "links": [],
+                            "in": true,
+                            "label": "Delta",
+                            "varName": "Delta",
+                            "portType": "",
+                            "dataType": "Union[float, numpy.ndarray]"
+                        },
+                        {
+                            "id": "5bbb9cac-6a71-529a-8cd5-ff5ab11a10e9",
+                            "type": "default",
+                            "extras": {},
+                            "x": 222,
+                            "y": 428,
+                            "name": "parameter-Union[float, numpy.ndarray]-J",
+                            "alignment": "left",
+                            "parentNode": "e62be1b0-3922-5106-9e8e-47f6f0c71a58",
+                            "links": [],
+                            "in": true,
+                            "label": "J",
+                            "varName": "J",
+                            "portType": "",
+                            "dataType": "Union[float, numpy.ndarray]"
+                        },
+                        {
+                            "id": "199493bf-f57e-5205-b46d-1bced377c3ab",
+                            "type": "default",
+                            "extras": {},
+                            "x": 222,
+                            "y": 448,
+                            "name": "parameter-Union[float, numpy.ndarray]-eta",
+                            "alignment": "left",
+                            "parentNode": "e62be1b0-3922-5106-9e8e-47f6f0c71a58",
+                            "links": [],
+                            "in": true,
+                            "label": "eta",
+                            "varName": "eta",
+                            "portType": "",
+                            "dataType": "Union[float, numpy.ndarray]"
+                        },
+                        {
+                            "id": "2547ff14-3379-5902-8beb-414e9f453f05",
+                            "type": "default",
+                            "extras": {},
+                            "x": 222,
+                            "y": 468,
+                            "name": "parameter-Union[float, numpy.ndarray]-Gamma",
+                            "alignment": "left",
+                            "parentNode": "e62be1b0-3922-5106-9e8e-47f6f0c71a58",
+                            "links": [],
+                            "in": true,
+                            "label": "Gamma",
+                            "varName": "Gamma",
+                            "portType": "",
+                            "dataType": "Union[float, numpy.ndarray]"
+                        },
+                        {
+                            "id": "01fc750d-17fb-52e5-bd71-fe1eb692781e",
+                            "type": "default",
+                            "extras": {},
+                            "x": 222,
+                            "y": 488,
+                            "name": "parameter-Union[float, numpy.ndarray]-cr",
+                            "alignment": "left",
+                            "parentNode": "e62be1b0-3922-5106-9e8e-47f6f0c71a58",
+                            "links": [],
+                            "in": true,
+                            "label": "cr",
+                            "varName": "cr",
+                            "portType": "",
+                            "dataType": "Union[float, numpy.ndarray]"
+                        },
+                        {
+                            "id": "512526d2-0045-5f29-a3ea-06f1973ac5a4",
+                            "type": "default",
+                            "extras": {},
+                            "x": 222,
+                            "y": 508,
+                            "name": "parameter-Union[float, numpy.ndarray]-cv",
+                            "alignment": "left",
+                            "parentNode": "e62be1b0-3922-5106-9e8e-47f6f0c71a58",
+                            "links": [],
+                            "in": true,
+                            "label": "cv",
+                            "varName": "cv",
+                            "portType": "",
+                            "dataType": "Union[float, numpy.ndarray]"
+                        },
+                        {
+                            "id": "6ac758ef-6c0f-5280-8412-13f4285ecaaa",
+                            "type": "default",
+                            "extras": {},
+                            "x": 222,
+                            "y": 528,
+                            "name": "parameter-list-variables_of_interest",
+                            "alignment": "left",
+                            "parentNode": "e62be1b0-3922-5106-9e8e-47f6f0c71a58",
+                            "links": [],
+                            "in": true,
+                            "label": "variables_of_interest",
+                            "varName": "variables_of_interest",
+                            "portType": "",
+                            "dataType": "list"
+                        },
+                        {
+                            "id": "3f068957-79be-595a-afbe-d0cb196adcf4",
+                            "type": "default",
+                            "extras": {},
+                            "x": 222,
+                            "y": 548,
+                            "name": "parameter-list-parameter_names",
+                            "alignment": "left",
+                            "parentNode": "e62be1b0-3922-5106-9e8e-47f6f0c71a58",
+                            "links": [],
+                            "in": true,
+                            "label": "parameter_names",
+                            "varName": "parameter_names",
+                            "portType": "",
+                            "dataType": "list"
+                        },
+                        {
+                            "id": "31494a37-0a5b-5dca-88d2-f756972edb5e",
+                            "type": "default",
+                            "extras": {},
+                            "x": 450,
+                            "y": 368,
+                            "name": "parameter-out-Model-montbrioPazoRoxin",
+                            "alignment": "right",
+                            "parentNode": "e62be1b0-3922-5106-9e8e-47f6f0c71a58",
+                            "links": [
+                                "584ec095-f83a-57a2-b994-f1d5b5bfe08c"
+                            ],
+                            "in": false,
+                            "label": "montbrioPazoRoxin",
+                            "varName": "montbrioPazoRoxin",
+                            "portType": "",
+                            "dataType": "Model"
+                        }
+                    ],
+                    "name": "MontbrioPazoRoxin",
+                    "color": "rgb(101, 179, 46)",
+                    "portsInOrder": [
+                        "89ff24ba-0c07-5df2-9e31-87362932eae7",
+                        "d428dd3b-922c-5f39-ad53-4c3636533ee2",
+                        "f673f157-9524-59cc-98ad-402572c98c6f",
+                        "ce5203fa-27ec-5b4a-8eb3-ba6cd5a67c77",
+                        "5bbb9cac-6a71-529a-8cd5-ff5ab11a10e9",
+                        "199493bf-f57e-5205-b46d-1bced377c3ab",
+                        "2547ff14-3379-5902-8beb-414e9f453f05",
+                        "01fc750d-17fb-52e5-bd71-fe1eb692781e",
+                        "512526d2-0045-5f29-a3ea-06f1973ac5a4",
+                        "6ac758ef-6c0f-5280-8412-13f4285ecaaa",
+                        "3f068957-79be-595a-afbe-d0cb196adcf4"
+                    ],
+                    "portsOutOrder": [
+                        "f9ae41b5-4bbb-5ebc-9057-616f8bafba2b",
+                        "31494a37-0a5b-5dca-88d2-f756972edb5e"
+                    ]
+                },
+                "1debc549-8722-5240-b63d-ce6aabeb4526": {
+                    "id": "1debc549-8722-5240-b63d-ce6aabeb4526",
+                    "type": "custom-node",
+                    "selected": false,
+                    "extras": {
+                        "type": "debug",
+                        "path": "xai_components/xai_tvb_models/jansen_rit.py",
+                        "description": null,
+                        "argumentDescriptions": {},
+                        "lineNo": [
+                            {
+                                "lineno": 17,
+                                "end_lineno": 47
+                            }
+                        ],
+                        "has_widget": true,
+                        "borderColor": "rgb(0,192,255)"
+                    },
+                    "x": 220,
+                    "y": 680,
+                    "ports": [
+                        {
+                            "id": "942d20a9-403c-5e4b-8fd3-20379b73fa6e",
+                            "type": "default",
+                            "extras": {},
+                            "x": 222,
+                            "y": 708,
+                            "name": "in-0",
+                            "alignment": "left",
+                            "parentNode": "1debc549-8722-5240-b63d-ce6aabeb4526",
+                            "links": [
+                                "04912d74-7a39-535a-984d-3f8988a2a6b1"
+                            ],
+                            "in": true,
+                            "label": "\u25b6",
+                            "varName": "\u25b6",
+                            "portType": "",
+                            "dataType": ""
+                        },
+                        {
+                            "id": "2ad89f92-7f06-505b-a28d-00648916c38e",
+                            "type": "default",
+                            "extras": {},
+                            "x": 450,
+                            "y": 708,
+                            "name": "out-0",
+                            "alignment": "right",
+                            "parentNode": "1debc549-8722-5240-b63d-ce6aabeb4526",
+                            "links": [
+                                "ec008b7c-c1c8-54ed-a824-8f7dcefd3457"
+                            ],
+                            "in": false,
+                            "label": "\u25b6",
+                            "varName": "\u25b6",
+                            "portType": "",
+                            "dataType": ""
+                        },
+                        {
+                            "id": "b9388de2-45f0-5a57-beae-42ccd2d028c3",
+                            "type": "default",
+                            "extras": {},
+                            "x": 222,
+                            "y": 728,
+                            "name": "parameter-Union[float, numpy.ndarray]-A",
+                            "alignment": "left",
+                            "parentNode": "1debc549-8722-5240-b63d-ce6aabeb4526",
+                            "links": [],
+                            "in": true,
+                            "label": "A",
+                            "varName": "A",
+                            "portType": "",
+                            "dataType": "Union[float, numpy.ndarray]"
+                        },
+                        {
+                            "id": "e8ac7f41-1bbf-54ad-b58d-cc083a19dee5",
+                            "type": "default",
+                            "extras": {},
+                            "x": 222,
+                            "y": 748,
+                            "name": "parameter-Union[float, numpy.ndarray]-B",
+                            "alignment": "left",
+                            "parentNode": "1debc549-8722-5240-b63d-ce6aabeb4526",
+                            "links": [],
+                            "in": true,
+                            "label": "B",
+                            "varName": "B",
+                            "portType": "",
+                            "dataType": "Union[float, numpy.ndarray]"
+                        },
+                        {
+                            "id": "6d4ab167-3944-5036-b843-e05117826e39",
+                            "type": "default",
+                            "extras": {},
+                            "x": 222,
+                            "y": 768,
+                            "name": "parameter-Union[float, numpy.ndarray]-a",
+                            "alignment": "left",
+                            "parentNode": "1debc549-8722-5240-b63d-ce6aabeb4526",
+                            "links": [],
+                            "in": true,
+                            "label": "a",
+                            "varName": "a",
+                            "portType": "",
+                            "dataType": "Union[float, numpy.ndarray]"
+                        },
+                        {
+                            "id": "c7d03a39-586a-5653-9d76-f06f512c5724",
+                            "type": "default",
+                            "extras": {},
+                            "x": 222,
+                            "y": 788,
+                            "name": "parameter-Union[float, numpy.ndarray]-b",
+                            "alignment": "left",
+                            "parentNode": "1debc549-8722-5240-b63d-ce6aabeb4526",
+                            "links": [],
+                            "in": true,
+                            "label": "b",
+                            "varName": "b",
+                            "portType": "",
+                            "dataType": "Union[float, numpy.ndarray]"
+                        },
+                        {
+                            "id": "b0236240-803f-57ce-bc17-db72c5dc1205",
+                            "type": "default",
+                            "extras": {},
+                            "x": 222,
+                            "y": 808,
+                            "name": "parameter-Union[float, numpy.ndarray]-v0",
+                            "alignment": "left",
+                            "parentNode": "1debc549-8722-5240-b63d-ce6aabeb4526",
+                            "links": [],
+                            "in": true,
+                            "label": "v0",
+                            "varName": "v0",
+                            "portType": "",
+                            "dataType": "Union[float, numpy.ndarray]"
+                        },
+                        {
+                            "id": "2d2705a3-f13b-53d0-a086-f3481cc7273b",
+                            "type": "default",
+                            "extras": {},
+                            "x": 222,
+                            "y": 828,
+                            "name": "parameter-Union[float, numpy.ndarray]-nu_max",
+                            "alignment": "left",
+                            "parentNode": "1debc549-8722-5240-b63d-ce6aabeb4526",
+                            "links": [],
+                            "in": true,
+                            "label": "nu_max",
+                            "varName": "nu_max",
+                            "portType": "",
+                            "dataType": "Union[float, numpy.ndarray]"
+                        },
+                        {
+                            "id": "a5068368-3581-5210-bdc8-624d09596099",
+                            "type": "default",
+                            "extras": {},
+                            "x": 222,
+                            "y": 848,
+                            "name": "parameter-Union[float, numpy.ndarray]-r",
+                            "alignment": "left",
+                            "parentNode": "1debc549-8722-5240-b63d-ce6aabeb4526",
+                            "links": [],
+                            "in": true,
+                            "label": "r",
+                            "varName": "r",
+                            "portType": "",
+                            "dataType": "Union[float, numpy.ndarray]"
+                        },
+                        {
+                            "id": "ceb39383-146a-55e9-88dc-8663b6e2dc04",
+                            "type": "default",
+                            "extras": {},
+                            "x": 222,
+                            "y": 868,
+                            "name": "parameter-Union[float, numpy.ndarray]-J",
+                            "alignment": "left",
+                            "parentNode": "1debc549-8722-5240-b63d-ce6aabeb4526",
+                            "links": [],
+                            "in": true,
+                            "label": "J",
+                            "varName": "J",
+                            "portType": "",
+                            "dataType": "Union[float, numpy.ndarray]"
+                        },
+                        {
+                            "id": "1aa4140e-d075-57aa-8476-6f14beddc176",
+                            "type": "default",
+                            "extras": {},
+                            "x": 222,
+                            "y": 888,
+                            "name": "parameter-Union[float, numpy.ndarray]-a_1",
+                            "alignment": "left",
+                            "parentNode": "1debc549-8722-5240-b63d-ce6aabeb4526",
+                            "links": [],
+                            "in": true,
+                            "label": "a_1",
+                            "varName": "a_1",
+                            "portType": "",
+                            "dataType": "Union[float, numpy.ndarray]"
+                        },
+                        {
+                            "id": "45f98a13-1eb3-56a3-ab14-7615eb34367c",
+                            "type": "default",
+                            "extras": {},
+                            "x": 222,
+                            "y": 908,
+                            "name": "parameter-Union[float, numpy.ndarray]-a_2",
+                            "alignment": "left",
+                            "parentNode": "1debc549-8722-5240-b63d-ce6aabeb4526",
+                            "links": [],
+                            "in": true,
+                            "label": "a_2",
+                            "varName": "a_2",
+                            "portType": "",
+                            "dataType": "Union[float, numpy.ndarray]"
+                        },
+                        {
+                            "id": "51d9f678-9906-5180-99a7-0e9971bfa156",
+                            "type": "default",
+                            "extras": {},
+                            "x": 222,
+                            "y": 928,
+                            "name": "parameter-Union[float, numpy.ndarray]-a_3",
+                            "alignment": "left",
+                            "parentNode": "1debc549-8722-5240-b63d-ce6aabeb4526",
+                            "links": [],
+                            "in": true,
+                            "label": "a_3",
+                            "varName": "a_3",
+                            "portType": "",
+                            "dataType": "Union[float, numpy.ndarray]"
+                        },
+                        {
+                            "id": "8c4e31c0-b39d-56a2-a901-b47e886dcc9e",
+                            "type": "default",
+                            "extras": {},
+                            "x": 222,
+                            "y": 948,
+                            "name": "parameter-Union[float, numpy.ndarray]-a_4",
+                            "alignment": "left",
+                            "parentNode": "1debc549-8722-5240-b63d-ce6aabeb4526",
+                            "links": [],
+                            "in": true,
+                            "label": "a_4",
+                            "varName": "a_4",
+                            "portType": "",
+                            "dataType": "Union[float, numpy.ndarray]"
+                        },
+                        {
+                            "id": "ffef65b0-d23a-5406-a2e5-2d98c40b55e8",
+                            "type": "default",
+                            "extras": {},
+                            "x": 222,
+                            "y": 968,
+                            "name": "parameter-Union[float, numpy.ndarray]-p_min",
+                            "alignment": "left",
+                            "parentNode": "1debc549-8722-5240-b63d-ce6aabeb4526",
+                            "links": [],
+                            "in": true,
+                            "label": "p_min",
+                            "varName": "p_min",
+                            "portType": "",
+                            "dataType": "Union[float, numpy.ndarray]"
+                        },
+                        {
+                            "id": "585eabe2-29ee-5e1f-8633-1c3170388742",
+                            "type": "default",
+                            "extras": {},
+                            "x": 222,
+                            "y": 988,
+                            "name": "parameter-Union[float, numpy.ndarray]-p_max",
+                            "alignment": "left",
+                            "parentNode": "1debc549-8722-5240-b63d-ce6aabeb4526",
+                            "links": [],
+                            "in": true,
+                            "label": "p_max",
+                            "varName": "p_max",
+                            "portType": "",
+                            "dataType": "Union[float, numpy.ndarray]"
+                        },
+                        {
+                            "id": "310a96e4-19c1-556c-9784-46f4fc50245f",
+                            "type": "default",
+                            "extras": {},
+                            "x": 222,
+                            "y": 1008,
+                            "name": "parameter-Union[float, numpy.ndarray]-mu",
+                            "alignment": "left",
+                            "parentNode": "1debc549-8722-5240-b63d-ce6aabeb4526",
+                            "links": [],
+                            "in": true,
+                            "label": "mu",
+                            "varName": "mu",
+                            "portType": "",
+                            "dataType": "Union[float, numpy.ndarray]"
+                        },
+                        {
+                            "id": "78f7b5d9-8824-5099-84cb-00953d8bce59",
+                            "type": "default",
+                            "extras": {},
+                            "x": 222,
+                            "y": 1028,
+                            "name": "parameter-list-variables_of_interest",
+                            "alignment": "left",
+                            "parentNode": "1debc549-8722-5240-b63d-ce6aabeb4526",
+                            "links": [],
+                            "in": true,
+                            "label": "variables_of_interest",
+                            "varName": "variables_of_interest",
+                            "portType": "",
+                            "dataType": "list"
+                        },
+                        {
+                            "id": "f73bbccb-6a44-59a3-9218-e358b3d479f5",
+                            "type": "default",
+                            "extras": {},
+                            "x": 450,
+                            "y": 728,
+                            "name": "parameter-out-Model-jansenRit",
+                            "alignment": "right",
+                            "parentNode": "1debc549-8722-5240-b63d-ce6aabeb4526",
+                            "links": [
+                                "5cd28869-a4af-5410-9335-aba1a6aa3e62"
+                            ],
+                            "in": false,
+                            "label": "jansenRit",
+                            "varName": "jansenRit",
+                            "portType": "",
+                            "dataType": "Model"
+                        }
+                    ],
+                    "name": "JansenRit",
+                    "color": "rgb(101, 179, 46)",
+                    "portsInOrder": [
+                        "942d20a9-403c-5e4b-8fd3-20379b73fa6e",
+                        "b9388de2-45f0-5a57-beae-42ccd2d028c3",
+                        "e8ac7f41-1bbf-54ad-b58d-cc083a19dee5",
+                        "6d4ab167-3944-5036-b843-e05117826e39",
+                        "c7d03a39-586a-5653-9d76-f06f512c5724",
+                        "b0236240-803f-57ce-bc17-db72c5dc1205",
+                        "2d2705a3-f13b-53d0-a086-f3481cc7273b",
+                        "a5068368-3581-5210-bdc8-624d09596099",
+                        "ceb39383-146a-55e9-88dc-8663b6e2dc04",
+                        "1aa4140e-d075-57aa-8476-6f14beddc176",
+                        "45f98a13-1eb3-56a3-ab14-7615eb34367c",
+                        "51d9f678-9906-5180-99a7-0e9971bfa156",
+                        "8c4e31c0-b39d-56a2-a901-b47e886dcc9e",
+                        "ffef65b0-d23a-5406-a2e5-2d98c40b55e8",
+                        "585eabe2-29ee-5e1f-8633-1c3170388742",
+                        "310a96e4-19c1-556c-9784-46f4fc50245f",
+                        "78f7b5d9-8824-5099-84cb-00953d8bce59"
+                    ],
+                    "portsOutOrder": [
+                        "2ad89f92-7f06-505b-a28d-00648916c38e",
+                        "f73bbccb-6a44-59a3-9218-e358b3d479f5"
+                    ]
+                },
+                "dc104138-0701-5d2f-947b-4d66453a8f97": {
+                    "id": "dc104138-0701-5d2f-947b-4d66453a8f97",
+                    "type": "custom-node",
+                    "selected": false,
+                    "extras": {
+                        "type": "debug",
+                        "path": "xai_components/xai_tvb_mosaic/subnetwork.py",
+                        "description": "Build a Mosaic Subnetwork pairing a neural mass Model and Integrator with optional monitors, intra-subnetwork projections, stimuli, and local connectivity.",
+                        "argumentDescriptions": {
+                            "name": "Unique string identifier for the subnetwork (default: 'subnet_0').",
+                            "model": "TVB neural mass Model instance governing subnetwork node dynamics.",
+                            "scheme": "TVB Integrator scheme for numerical integration (defaults to HeunDeterministic(dt=0.1) if omitted).",
+                            "nnodes": "Number of nodes in the subnetwork (default: 1).",
+                            "node_indices": "Optional 1D integer array or list mapping subnetwork nodes back to global connectome indices.",
+                            "monitors": "Optional TVB Monitor, Recorder, or list attached locally to this subnetwork (deep-copied).",
+                            "projections": "Optional IntraProjection or list coupling nodes inside this subnetwork (deep-copied).",
+                            "stimuli": "Optional list of Mosaic Stim instances, dicts, or (pattern, target_cvar, projection_scale) tuples.",
+                            "local_connectivity": "Optional surface LocalConnectivityProjection for spatially extended subnetworks.",
+                            "previous_subnets": "Optional upstream list of Subnetwork instances to extend for chaining into MosaicNetworkSet.",
+                            "subnetwork": "Output configured Mosaic Subnetwork instance.",
+                            "subnets_list": "Output list extending previous_subnets with the newly constructed Subnetwork."
+                        },
+                        "lineNo": [
+                            {
+                                "lineno": 103,
+                                "end_lineno": 216
+                            }
+                        ],
+                        "has_widget": false,
+                        "borderColor": "rgb(0,192,255)"
+                    },
+                    "x": 620,
+                    "y": 100,
+                    "ports": [
+                        {
+                            "id": "ccb139fd-9752-5bf1-949d-147aed6a4306",
+                            "type": "default",
+                            "extras": {},
+                            "x": 622,
+                            "y": 128,
+                            "name": "in-0",
+                            "alignment": "left",
+                            "parentNode": "dc104138-0701-5d2f-947b-4d66453a8f97",
+                            "links": [
+                                "ec008b7c-c1c8-54ed-a824-8f7dcefd3457"
+                            ],
+                            "in": true,
+                            "label": "\u25b6",
+                            "varName": "\u25b6",
+                            "portType": "",
+                            "dataType": ""
+                        },
+                        {
+                            "id": "028d9a04-1bfa-5f4e-800a-8de04dcb6688",
+                            "type": "default",
+                            "extras": {},
+                            "x": 850,
+                            "y": 128,
+                            "name": "out-0",
+                            "alignment": "right",
+                            "parentNode": "dc104138-0701-5d2f-947b-4d66453a8f97",
+                            "links": [
+                                "fae47914-c951-5b64-8ac2-47884ac2a0e8"
+                            ],
+                            "in": false,
+                            "label": "\u25b6",
+                            "varName": "\u25b6",
+                            "portType": "",
+                            "dataType": ""
+                        },
+                        {
+                            "id": "9d4cbae4-202d-56f3-b960-42b43245d63a",
+                            "type": "default",
+                            "extras": {},
+                            "x": 622,
+                            "y": 148,
+                            "name": "parameter-string-name",
+                            "alignment": "left",
+                            "parentNode": "dc104138-0701-5d2f-947b-4d66453a8f97",
+                            "links": [
+                                "a1d64782-4d69-5d78-b6ab-d82976401f04"
+                            ],
+                            "in": true,
+                            "label": "name",
+                            "varName": "name",
+                            "portType": "",
+                            "dataType": "string"
+                        },
+                        {
+                            "id": "827617bb-ce29-5849-9aa6-7856e401b64c",
+                            "type": "default",
+                            "extras": {},
+                            "x": 622,
+                            "y": 168,
+                            "name": "parameter-Model-model",
+                            "alignment": "left",
+                            "parentNode": "dc104138-0701-5d2f-947b-4d66453a8f97",
+                            "links": [
+                                "584ec095-f83a-57a2-b994-f1d5b5bfe08c"
+                            ],
+                            "in": true,
+                            "label": "\u2605model",
+                            "varName": "model",
+                            "portType": "",
+                            "dataType": "Model"
+                        },
+                        {
+                            "id": "f11d76c1-4638-5ab6-abfa-2c64536f4af9",
+                            "type": "default",
+                            "extras": {},
+                            "x": 622,
+                            "y": 188,
+                            "name": "parameter-Integrator-scheme",
+                            "alignment": "left",
+                            "parentNode": "dc104138-0701-5d2f-947b-4d66453a8f97",
+                            "links": [],
+                            "in": true,
+                            "label": "scheme",
+                            "varName": "scheme",
+                            "portType": "",
+                            "dataType": "Integrator"
+                        },
+                        {
+                            "id": "53290cb4-99fc-5798-9aa6-b2d55b854be4",
+                            "type": "default",
+                            "extras": {},
+                            "x": 622,
+                            "y": 208,
+                            "name": "parameter-int-nnodes",
+                            "alignment": "left",
+                            "parentNode": "dc104138-0701-5d2f-947b-4d66453a8f97",
+                            "links": [
+                                "812edf99-0104-5714-889b-f3e732e22c9a"
+                            ],
+                            "in": true,
+                            "label": "nnodes",
+                            "varName": "nnodes",
+                            "portType": "",
+                            "dataType": "int"
+                        },
+                        {
+                            "id": "0063215f-e704-5f10-a8f0-53e2bfdf6fae",
+                            "type": "default",
+                            "extras": {},
+                            "x": 622,
+                            "y": 228,
+                            "name": "parameter-Union[list, numpy.ndarray]-node_indices",
+                            "alignment": "left",
+                            "parentNode": "dc104138-0701-5d2f-947b-4d66453a8f97",
+                            "links": [
+                                "09b52d9a-2e4f-54a7-9639-1627f6f78cb2"
+                            ],
+                            "in": true,
+                            "label": "node_indices",
+                            "varName": "node_indices",
+                            "portType": "",
+                            "dataType": "Union[list, numpy.ndarray]"
+                        },
+                        {
+                            "id": "2d5b340a-1dad-51bc-8d50-1fa63f5a42f4",
+                            "type": "default",
+                            "extras": {},
+                            "x": 622,
+                            "y": 248,
+                            "name": "parameter-Union[list, Monitor]-monitors",
+                            "alignment": "left",
+                            "parentNode": "dc104138-0701-5d2f-947b-4d66453a8f97",
+                            "links": [],
+                            "in": true,
+                            "label": "monitors",
+                            "varName": "monitors",
+                            "portType": "",
+                            "dataType": "Union[list, Monitor]"
+                        },
+                        {
+                            "id": "22b5b5ca-4fd0-5d44-a68d-c1a52ae88f8e",
+                            "type": "default",
+                            "extras": {},
+                            "x": 622,
+                            "y": 268,
+                            "name": "parameter-Union[list, IntraProjection]-projections",
+                            "alignment": "left",
+                            "parentNode": "dc104138-0701-5d2f-947b-4d66453a8f97",
+                            "links": [],
+                            "in": true,
+                            "label": "projections",
+                            "varName": "projections",
+                            "portType": "",
+                            "dataType": "Union[list, IntraProjection]"
+                        },
+                        {
+                            "id": "d645ce85-55f0-5e6b-944a-78ff01e20ec9",
+                            "type": "default",
+                            "extras": {},
+                            "x": 622,
+                            "y": 288,
+                            "name": "parameter-any-stimuli",
+                            "alignment": "left",
+                            "parentNode": "dc104138-0701-5d2f-947b-4d66453a8f97",
+                            "links": [],
+                            "in": true,
+                            "label": "stimuli",
+                            "varName": "stimuli",
+                            "portType": "",
+                            "dataType": "any"
+                        },
+                        {
+                            "id": "cfe1e95b-6c41-548e-907e-ae35a70ab391",
+                            "type": "default",
+                            "extras": {},
+                            "x": 622,
+                            "y": 308,
+                            "name": "parameter-any-local_connectivity",
+                            "alignment": "left",
+                            "parentNode": "dc104138-0701-5d2f-947b-4d66453a8f97",
+                            "links": [],
+                            "in": true,
+                            "label": "local_connectivity",
+                            "varName": "local_connectivity",
+                            "portType": "",
+                            "dataType": "any"
+                        },
+                        {
+                            "id": "59527791-ff76-55aa-a433-70bbca1ad343",
+                            "type": "default",
+                            "extras": {},
+                            "x": 622,
+                            "y": 328,
+                            "name": "parameter-list-previous_subnets",
+                            "alignment": "left",
+                            "parentNode": "dc104138-0701-5d2f-947b-4d66453a8f97",
+                            "links": [],
+                            "in": true,
+                            "label": "previous_subnets",
+                            "varName": "previous_subnets",
+                            "portType": "",
+                            "dataType": "list"
+                        },
+                        {
+                            "id": "af7de236-41e3-5b6f-9268-7bc0e7ab524e",
+                            "type": "default",
+                            "extras": {},
+                            "x": 850,
+                            "y": 148,
+                            "name": "parameter-out-Subnetwork-subnetwork",
+                            "alignment": "right",
+                            "parentNode": "dc104138-0701-5d2f-947b-4d66453a8f97",
+                            "links": [
+                                "88692817-b27d-5198-adaa-b5e61b1deafa"
+                            ],
+                            "in": false,
+                            "label": "subnetwork",
+                            "varName": "subnetwork",
+                            "portType": "",
+                            "dataType": "Subnetwork"
+                        },
+                        {
+                            "id": "65bd020b-02e9-5957-8b4b-a4984d27ca69",
+                            "type": "default",
+                            "extras": {},
+                            "x": 850,
+                            "y": 168,
+                            "name": "parameter-out-list-subnets_list",
+                            "alignment": "right",
+                            "parentNode": "dc104138-0701-5d2f-947b-4d66453a8f97",
+                            "links": [
+                                "beb10ac1-29f7-5a51-8f9d-a28238c3953d"
+                            ],
+                            "in": false,
+                            "label": "subnets_list",
+                            "varName": "subnets_list",
+                            "portType": "",
+                            "dataType": "list"
+                        }
+                    ],
+                    "name": "MosaicSubnetwork",
+                    "color": "rgb(0, 153, 153)",
+                    "portsInOrder": [
+                        "ccb139fd-9752-5bf1-949d-147aed6a4306",
+                        "9d4cbae4-202d-56f3-b960-42b43245d63a",
+                        "827617bb-ce29-5849-9aa6-7856e401b64c",
+                        "f11d76c1-4638-5ab6-abfa-2c64536f4af9",
+                        "53290cb4-99fc-5798-9aa6-b2d55b854be4",
+                        "0063215f-e704-5f10-a8f0-53e2bfdf6fae",
+                        "2d5b340a-1dad-51bc-8d50-1fa63f5a42f4",
+                        "22b5b5ca-4fd0-5d44-a68d-c1a52ae88f8e",
+                        "d645ce85-55f0-5e6b-944a-78ff01e20ec9",
+                        "cfe1e95b-6c41-548e-907e-ae35a70ab391",
+                        "59527791-ff76-55aa-a433-70bbca1ad343"
+                    ],
+                    "portsOutOrder": [
+                        "028d9a04-1bfa-5f4e-800a-8de04dcb6688",
+                        "af7de236-41e3-5b6f-9268-7bc0e7ab524e",
+                        "65bd020b-02e9-5957-8b4b-a4984d27ca69"
+                    ]
+                },
+                "4c38c4b2-7cab-5d59-85c7-4e3d472f4421": {
+                    "id": "4c38c4b2-7cab-5d59-85c7-4e3d472f4421",
+                    "type": "custom-node",
+                    "selected": false,
+                    "extras": {
+                        "type": "debug",
+                        "path": "xai_components/xai_tvb_mosaic/subnetwork.py",
+                        "description": "Build a Mosaic Subnetwork pairing a neural mass Model and Integrator with optional monitors, intra-subnetwork projections, stimuli, and local connectivity.",
+                        "argumentDescriptions": {
+                            "name": "Unique string identifier for the subnetwork (default: 'subnet_0').",
+                            "model": "TVB neural mass Model instance governing subnetwork node dynamics.",
+                            "scheme": "TVB Integrator scheme for numerical integration (defaults to HeunDeterministic(dt=0.1) if omitted).",
+                            "nnodes": "Number of nodes in the subnetwork (default: 1).",
+                            "node_indices": "Optional 1D integer array or list mapping subnetwork nodes back to global connectome indices.",
+                            "monitors": "Optional TVB Monitor, Recorder, or list attached locally to this subnetwork (deep-copied).",
+                            "projections": "Optional IntraProjection or list coupling nodes inside this subnetwork (deep-copied).",
+                            "stimuli": "Optional list of Mosaic Stim instances, dicts, or (pattern, target_cvar, projection_scale) tuples.",
+                            "local_connectivity": "Optional surface LocalConnectivityProjection for spatially extended subnetworks.",
+                            "previous_subnets": "Optional upstream list of Subnetwork instances to extend for chaining into MosaicNetworkSet.",
+                            "subnetwork": "Output configured Mosaic Subnetwork instance.",
+                            "subnets_list": "Output list extending previous_subnets with the newly constructed Subnetwork."
+                        },
+                        "lineNo": [
+                            {
+                                "lineno": 103,
+                                "end_lineno": 216
+                            }
+                        ],
+                        "has_widget": false,
+                        "borderColor": "rgb(0,192,255)"
+                    },
+                    "x": 980,
+                    "y": 100,
+                    "ports": [
+                        {
+                            "id": "31faf71e-3a6d-5bac-876f-bf76f4839171",
+                            "type": "default",
+                            "extras": {},
+                            "x": 982,
+                            "y": 128,
+                            "name": "in-0",
+                            "alignment": "left",
+                            "parentNode": "4c38c4b2-7cab-5d59-85c7-4e3d472f4421",
+                            "links": [
+                                "fae47914-c951-5b64-8ac2-47884ac2a0e8"
+                            ],
+                            "in": true,
+                            "label": "\u25b6",
+                            "varName": "\u25b6",
+                            "portType": "",
+                            "dataType": ""
+                        },
+                        {
+                            "id": "da7af95a-f1bc-574c-aea5-eef55f25082e",
+                            "type": "default",
+                            "extras": {},
+                            "x": 1210,
+                            "y": 128,
+                            "name": "out-0",
+                            "alignment": "right",
+                            "parentNode": "4c38c4b2-7cab-5d59-85c7-4e3d472f4421",
+                            "links": [
+                                "3438d24d-a198-5fa3-95d8-6720753be411"
+                            ],
+                            "in": false,
+                            "label": "\u25b6",
+                            "varName": "\u25b6",
+                            "portType": "",
+                            "dataType": ""
+                        },
+                        {
+                            "id": "a33e7bb0-4639-5989-aae3-f4a3b01d993a",
+                            "type": "default",
+                            "extras": {},
+                            "x": 982,
+                            "y": 148,
+                            "name": "parameter-string-name",
+                            "alignment": "left",
+                            "parentNode": "4c38c4b2-7cab-5d59-85c7-4e3d472f4421",
+                            "links": [
+                                "528ffb48-e101-59be-8a6e-d97128b7e6cb"
+                            ],
+                            "in": true,
+                            "label": "name",
+                            "varName": "name",
+                            "portType": "",
+                            "dataType": "string"
+                        },
+                        {
+                            "id": "c5656abd-18a2-5b26-8dbd-18a8cddd7d34",
+                            "type": "default",
+                            "extras": {},
+                            "x": 982,
+                            "y": 168,
+                            "name": "parameter-Model-model",
+                            "alignment": "left",
+                            "parentNode": "4c38c4b2-7cab-5d59-85c7-4e3d472f4421",
+                            "links": [
+                                "5cd28869-a4af-5410-9335-aba1a6aa3e62"
+                            ],
+                            "in": true,
+                            "label": "\u2605model",
+                            "varName": "model",
+                            "portType": "",
+                            "dataType": "Model"
+                        },
+                        {
+                            "id": "f53d3bcc-be8b-580e-b2d4-ca7c2c63f60e",
+                            "type": "default",
+                            "extras": {},
+                            "x": 982,
+                            "y": 188,
+                            "name": "parameter-Integrator-scheme",
+                            "alignment": "left",
+                            "parentNode": "4c38c4b2-7cab-5d59-85c7-4e3d472f4421",
+                            "links": [],
+                            "in": true,
+                            "label": "scheme",
+                            "varName": "scheme",
+                            "portType": "",
+                            "dataType": "Integrator"
+                        },
+                        {
+                            "id": "63182938-79ea-5ea9-b42d-6bfa1989bdda",
+                            "type": "default",
+                            "extras": {},
+                            "x": 982,
+                            "y": 208,
+                            "name": "parameter-int-nnodes",
+                            "alignment": "left",
+                            "parentNode": "4c38c4b2-7cab-5d59-85c7-4e3d472f4421",
+                            "links": [
+                                "72a0915d-0558-5d9a-96be-d11390c04861"
+                            ],
+                            "in": true,
+                            "label": "nnodes",
+                            "varName": "nnodes",
+                            "portType": "",
+                            "dataType": "int"
+                        },
+                        {
+                            "id": "ad7dfbc1-583f-53c6-acea-07fd3776e342",
+                            "type": "default",
+                            "extras": {},
+                            "x": 982,
+                            "y": 228,
+                            "name": "parameter-Union[list, numpy.ndarray]-node_indices",
+                            "alignment": "left",
+                            "parentNode": "4c38c4b2-7cab-5d59-85c7-4e3d472f4421",
+                            "links": [
+                                "35afc1f5-8105-5fb3-9282-95cebf8e9d53"
+                            ],
+                            "in": true,
+                            "label": "node_indices",
+                            "varName": "node_indices",
+                            "portType": "",
+                            "dataType": "Union[list, numpy.ndarray]"
+                        },
+                        {
+                            "id": "2b9fd1ee-b20a-5b0d-bdad-be9d9b7bbf11",
+                            "type": "default",
+                            "extras": {},
+                            "x": 982,
+                            "y": 248,
+                            "name": "parameter-Union[list, Monitor]-monitors",
+                            "alignment": "left",
+                            "parentNode": "4c38c4b2-7cab-5d59-85c7-4e3d472f4421",
+                            "links": [],
+                            "in": true,
+                            "label": "monitors",
+                            "varName": "monitors",
+                            "portType": "",
+                            "dataType": "Union[list, Monitor]"
+                        },
+                        {
+                            "id": "2da7d4e8-7584-5446-a5a7-5db1f2e03e76",
+                            "type": "default",
+                            "extras": {},
+                            "x": 982,
+                            "y": 268,
+                            "name": "parameter-Union[list, IntraProjection]-projections",
+                            "alignment": "left",
+                            "parentNode": "4c38c4b2-7cab-5d59-85c7-4e3d472f4421",
+                            "links": [],
+                            "in": true,
+                            "label": "projections",
+                            "varName": "projections",
+                            "portType": "",
+                            "dataType": "Union[list, IntraProjection]"
+                        },
+                        {
+                            "id": "7eed9285-e03b-5665-abf9-ddf162d79a68",
+                            "type": "default",
+                            "extras": {},
+                            "x": 982,
+                            "y": 288,
+                            "name": "parameter-any-stimuli",
+                            "alignment": "left",
+                            "parentNode": "4c38c4b2-7cab-5d59-85c7-4e3d472f4421",
+                            "links": [],
+                            "in": true,
+                            "label": "stimuli",
+                            "varName": "stimuli",
+                            "portType": "",
+                            "dataType": "any"
+                        },
+                        {
+                            "id": "36bbedd4-5d0e-5e01-949d-2e82600d6b50",
+                            "type": "default",
+                            "extras": {},
+                            "x": 982,
+                            "y": 308,
+                            "name": "parameter-any-local_connectivity",
+                            "alignment": "left",
+                            "parentNode": "4c38c4b2-7cab-5d59-85c7-4e3d472f4421",
+                            "links": [],
+                            "in": true,
+                            "label": "local_connectivity",
+                            "varName": "local_connectivity",
+                            "portType": "",
+                            "dataType": "any"
+                        },
+                        {
+                            "id": "b9af9987-ecd2-5926-ab50-dda3bdfb71c0",
+                            "type": "default",
+                            "extras": {},
+                            "x": 982,
+                            "y": 328,
+                            "name": "parameter-list-previous_subnets",
+                            "alignment": "left",
+                            "parentNode": "4c38c4b2-7cab-5d59-85c7-4e3d472f4421",
+                            "links": [
+                                "beb10ac1-29f7-5a51-8f9d-a28238c3953d"
+                            ],
+                            "in": true,
+                            "label": "previous_subnets",
+                            "varName": "previous_subnets",
+                            "portType": "",
+                            "dataType": "list"
+                        },
+                        {
+                            "id": "c57fb7b8-cf42-52e0-9efd-a9c71cd56e27",
+                            "type": "default",
+                            "extras": {},
+                            "x": 1210,
+                            "y": 148,
+                            "name": "parameter-out-Subnetwork-subnetwork",
+                            "alignment": "right",
+                            "parentNode": "4c38c4b2-7cab-5d59-85c7-4e3d472f4421",
+                            "links": [
+                                "bdc92e48-aa4b-58d0-8adb-d5725e210545"
+                            ],
+                            "in": false,
+                            "label": "subnetwork",
+                            "varName": "subnetwork",
+                            "portType": "",
+                            "dataType": "Subnetwork"
+                        },
+                        {
+                            "id": "c1e1191c-7231-50c0-8f6e-e7ec4f6c98a4",
+                            "type": "default",
+                            "extras": {},
+                            "x": 1210,
+                            "y": 168,
+                            "name": "parameter-out-list-subnets_list",
+                            "alignment": "right",
+                            "parentNode": "4c38c4b2-7cab-5d59-85c7-4e3d472f4421",
+                            "links": [
+                                "fde67a23-046a-5d05-91cf-57fecef2ffff"
+                            ],
+                            "in": false,
+                            "label": "subnets_list",
+                            "varName": "subnets_list",
+                            "portType": "",
+                            "dataType": "list"
+                        }
+                    ],
+                    "name": "MosaicSubnetwork",
+                    "color": "rgb(0, 153, 153)",
+                    "portsInOrder": [
+                        "31faf71e-3a6d-5bac-876f-bf76f4839171",
+                        "a33e7bb0-4639-5989-aae3-f4a3b01d993a",
+                        "c5656abd-18a2-5b26-8dbd-18a8cddd7d34",
+                        "f53d3bcc-be8b-580e-b2d4-ca7c2c63f60e",
+                        "63182938-79ea-5ea9-b42d-6bfa1989bdda",
+                        "ad7dfbc1-583f-53c6-acea-07fd3776e342",
+                        "2b9fd1ee-b20a-5b0d-bdad-be9d9b7bbf11",
+                        "2da7d4e8-7584-5446-a5a7-5db1f2e03e76",
+                        "7eed9285-e03b-5665-abf9-ddf162d79a68",
+                        "36bbedd4-5d0e-5e01-949d-2e82600d6b50",
+                        "b9af9987-ecd2-5926-ab50-dda3bdfb71c0"
+                    ],
+                    "portsOutOrder": [
+                        "da7af95a-f1bc-574c-aea5-eef55f25082e",
+                        "c57fb7b8-cf42-52e0-9efd-a9c71cd56e27",
+                        "c1e1191c-7231-50c0-8f6e-e7ec4f6c98a4"
+                    ]
+                },
+                "29fe7abc-4ce0-5d16-9234-27d8a87bb68f": {
+                    "id": "29fe7abc-4ce0-5d16-9234-27d8a87bb68f",
+                    "type": "custom-node",
+                    "selected": false,
+                    "extras": {
+                        "type": "debug",
+                        "path": "xai_components/xai_tvb_mosaic/projections.py",
+                        "description": "Build a Mosaic InterProjection defining directed coupling weights, delays, mode mapping, and coupling function between two distinct Subnetworks.",
+                        "argumentDescriptions": {
+                            "source": "Pre-synaptic source Subnetwork instance.",
+                            "target": "Post-synaptic target Subnetwork instance.",
+                            "source_cvar": "Source state-variable index, name string, or list of indices/names.",
+                            "target_cvar": "Target state-variable index, name string, or list of indices/names.",
+                            "mode_map": "Optional 2D integer array/list or literal string mapping source modes to target modes (preserves (1, 1) shape).",
+                            "weights": "Sparse CSR matrix, 2D array/list, or literal string specifying inter-subnetwork weights (target x source).",
+                            "lengths": "Optional sparse CSR matrix, 2D array/list, or literal string specifying inter-subnetwork tract lengths in mm.",
+                            "scale": "Global scalar multiplier applied to projection weights (default: 1.0).",
+                            "target_scales": "Optional per-target-cvar scaling factors.",
+                            "cv": "Conduction velocity in mm/ms used with tract lengths to compute integer delays.",
+                            "dt": "Optional explicit time step dt (ms) for delay discretization.",
+                            "cfun": "Coupling function instance (TVB classic or Mosaic coupling; optional).",
+                            "previous_projections": "Optional upstream list of projections to append to without mutating the caller list.",
+                            "interProjection": "Output configured Mosaic InterProjection instance.",
+                            "projections_list": "Output list extending previous_projections with the new InterProjection."
+                        },
+                        "lineNo": [
+                            {
+                                "lineno": 115,
+                                "end_lineno": 196
+                            }
+                        ],
+                        "has_widget": false,
+                        "borderColor": "rgb(0,192,255)"
+                    },
+                    "x": 1340,
+                    "y": 100,
+                    "ports": [
+                        {
+                            "id": "ff768f74-9dbb-5fc4-a6c4-201424a93a12",
+                            "type": "default",
+                            "extras": {},
+                            "x": 1342,
+                            "y": 128,
+                            "name": "in-0",
+                            "alignment": "left",
+                            "parentNode": "29fe7abc-4ce0-5d16-9234-27d8a87bb68f",
+                            "links": [
+                                "3438d24d-a198-5fa3-95d8-6720753be411"
+                            ],
+                            "in": true,
+                            "label": "\u25b6",
+                            "varName": "\u25b6",
+                            "portType": "",
+                            "dataType": ""
+                        },
+                        {
+                            "id": "47827712-fe4a-50f0-90de-0dba0f8289c6",
+                            "type": "default",
+                            "extras": {},
+                            "x": 1570,
+                            "y": 128,
+                            "name": "out-0",
+                            "alignment": "right",
+                            "parentNode": "29fe7abc-4ce0-5d16-9234-27d8a87bb68f",
+                            "links": [
+                                "0b532e0b-e362-546d-adb0-d13fdbce8f03"
+                            ],
+                            "in": false,
+                            "label": "\u25b6",
+                            "varName": "\u25b6",
+                            "portType": "",
+                            "dataType": ""
+                        },
+                        {
+                            "id": "1181aa37-7d81-5517-8fbf-3adfa59356ab",
+                            "type": "default",
+                            "extras": {},
+                            "x": 1342,
+                            "y": 148,
+                            "name": "parameter-Subnetwork-source",
+                            "alignment": "left",
+                            "parentNode": "29fe7abc-4ce0-5d16-9234-27d8a87bb68f",
+                            "links": [
+                                "88692817-b27d-5198-adaa-b5e61b1deafa"
+                            ],
+                            "in": true,
+                            "label": "\u2605source",
+                            "varName": "source",
+                            "portType": "",
+                            "dataType": "Subnetwork"
+                        },
+                        {
+                            "id": "4698f838-fe5d-550a-8459-f5b9cfb4de00",
+                            "type": "default",
+                            "extras": {},
+                            "x": 1342,
+                            "y": 168,
+                            "name": "parameter-Subnetwork-target",
+                            "alignment": "left",
+                            "parentNode": "29fe7abc-4ce0-5d16-9234-27d8a87bb68f",
+                            "links": [
+                                "bdc92e48-aa4b-58d0-8adb-d5725e210545"
+                            ],
+                            "in": true,
+                            "label": "\u2605target",
+                            "varName": "target",
+                            "portType": "",
+                            "dataType": "Subnetwork"
+                        },
+                        {
+                            "id": "f6152353-aa23-5dbf-99b9-50a945c7c36e",
+                            "type": "default",
+                            "extras": {},
+                            "x": 1342,
+                            "y": 188,
+                            "name": "parameter-Union[string, int, list, numpy.ndarray]-source_cvar",
+                            "alignment": "left",
+                            "parentNode": "29fe7abc-4ce0-5d16-9234-27d8a87bb68f",
+                            "links": [
+                                "9d8d25d9-5528-5a98-b231-f2c307b6eee6"
+                            ],
+                            "in": true,
+                            "label": "source_cvar",
+                            "varName": "source_cvar",
+                            "portType": "",
+                            "dataType": "Union[string, int, list, numpy.ndarray]"
+                        },
+                        {
+                            "id": "71846c7b-f900-5d5b-a86a-bce624edc15f",
+                            "type": "default",
+                            "extras": {},
+                            "x": 1342,
+                            "y": 208,
+                            "name": "parameter-Union[string, int, list, numpy.ndarray]-target_cvar",
+                            "alignment": "left",
+                            "parentNode": "29fe7abc-4ce0-5d16-9234-27d8a87bb68f",
+                            "links": [
+                                "db2fd6d7-de7f-5562-86d6-dfd21a4c73e0"
+                            ],
+                            "in": true,
+                            "label": "target_cvar",
+                            "varName": "target_cvar",
+                            "portType": "",
+                            "dataType": "Union[string, int, list, numpy.ndarray]"
+                        },
+                        {
+                            "id": "ef8d7121-e733-501c-9ed6-d73975aeb3bf",
+                            "type": "default",
+                            "extras": {},
+                            "x": 1342,
+                            "y": 228,
+                            "name": "parameter-Union[string, list, numpy.ndarray]-mode_map",
+                            "alignment": "left",
+                            "parentNode": "29fe7abc-4ce0-5d16-9234-27d8a87bb68f",
+                            "links": [
+                                "90f8d92d-ddaa-595b-8035-7d243e09394d"
+                            ],
+                            "in": true,
+                            "label": "mode_map",
+                            "varName": "mode_map",
+                            "portType": "",
+                            "dataType": "Union[string, list, numpy.ndarray]"
+                        },
+                        {
+                            "id": "4d8ec61f-b658-5ab0-8f37-d31c1507d514",
+                            "type": "default",
+                            "extras": {},
+                            "x": 1342,
+                            "y": 248,
+                            "name": "parameter-any-weights",
+                            "alignment": "left",
+                            "parentNode": "29fe7abc-4ce0-5d16-9234-27d8a87bb68f",
+                            "links": [
+                                "694b6508-e7e8-5f2d-b2f9-7355176ad070"
+                            ],
+                            "in": true,
+                            "label": "weights",
+                            "varName": "weights",
+                            "portType": "",
+                            "dataType": "any"
+                        },
+                        {
+                            "id": "05127546-9861-5814-85eb-ac750425d37d",
+                            "type": "default",
+                            "extras": {},
+                            "x": 1342,
+                            "y": 268,
+                            "name": "parameter-any-lengths",
+                            "alignment": "left",
+                            "parentNode": "29fe7abc-4ce0-5d16-9234-27d8a87bb68f",
+                            "links": [],
+                            "in": true,
+                            "label": "lengths",
+                            "varName": "lengths",
+                            "portType": "",
+                            "dataType": "any"
+                        },
+                        {
+                            "id": "a8353411-023b-5d4f-81fd-7001377b6ef6",
+                            "type": "default",
+                            "extras": {},
+                            "x": 1342,
+                            "y": 288,
+                            "name": "parameter-float-scale",
+                            "alignment": "left",
+                            "parentNode": "29fe7abc-4ce0-5d16-9234-27d8a87bb68f",
+                            "links": [
+                                "11151e49-b3a0-5984-a251-f7f60c2b7483"
+                            ],
+                            "in": true,
+                            "label": "scale",
+                            "varName": "scale",
+                            "portType": "",
+                            "dataType": "float"
+                        },
+                        {
+                            "id": "8c105d3b-16d8-5111-87dc-25897c93601b",
+                            "type": "default",
+                            "extras": {},
+                            "x": 1342,
+                            "y": 308,
+                            "name": "parameter-Union[list, numpy.ndarray]-target_scales",
+                            "alignment": "left",
+                            "parentNode": "29fe7abc-4ce0-5d16-9234-27d8a87bb68f",
+                            "links": [],
+                            "in": true,
+                            "label": "target_scales",
+                            "varName": "target_scales",
+                            "portType": "",
+                            "dataType": "Union[list, numpy.ndarray]"
+                        },
+                        {
+                            "id": "9478cb32-599d-5e69-9b5f-74697ef1c5e1",
+                            "type": "default",
+                            "extras": {},
+                            "x": 1342,
+                            "y": 328,
+                            "name": "parameter-float-cv",
+                            "alignment": "left",
+                            "parentNode": "29fe7abc-4ce0-5d16-9234-27d8a87bb68f",
+                            "links": [],
+                            "in": true,
+                            "label": "cv",
+                            "varName": "cv",
+                            "portType": "",
+                            "dataType": "float"
+                        },
+                        {
+                            "id": "53a471de-48be-5f3d-bfca-79c42b473ab0",
+                            "type": "default",
+                            "extras": {},
+                            "x": 1342,
+                            "y": 348,
+                            "name": "parameter-float-dt",
+                            "alignment": "left",
+                            "parentNode": "29fe7abc-4ce0-5d16-9234-27d8a87bb68f",
+                            "links": [],
+                            "in": true,
+                            "label": "dt",
+                            "varName": "dt",
+                            "portType": "",
+                            "dataType": "float"
+                        },
+                        {
+                            "id": "dcc806de-edb8-5040-a187-5ab901e9dda7",
+                            "type": "default",
+                            "extras": {},
+                            "x": 1342,
+                            "y": 368,
+                            "name": "parameter-any-cfun",
+                            "alignment": "left",
+                            "parentNode": "29fe7abc-4ce0-5d16-9234-27d8a87bb68f",
+                            "links": [],
+                            "in": true,
+                            "label": "cfun",
+                            "varName": "cfun",
+                            "portType": "",
+                            "dataType": "any"
+                        },
+                        {
+                            "id": "782bc882-8fca-52fc-974e-5a9acb90f115",
+                            "type": "default",
+                            "extras": {},
+                            "x": 1342,
+                            "y": 388,
+                            "name": "parameter-list-previous_projections",
+                            "alignment": "left",
+                            "parentNode": "29fe7abc-4ce0-5d16-9234-27d8a87bb68f",
+                            "links": [],
+                            "in": true,
+                            "label": "previous_projections",
+                            "varName": "previous_projections",
+                            "portType": "",
+                            "dataType": "list"
+                        },
+                        {
+                            "id": "eb7b61b4-692f-5b40-ba01-c4b465129528",
+                            "type": "default",
+                            "extras": {},
+                            "x": 1570,
+                            "y": 148,
+                            "name": "parameter-out-InterProjection-interProjection",
+                            "alignment": "right",
+                            "parentNode": "29fe7abc-4ce0-5d16-9234-27d8a87bb68f",
+                            "links": [],
+                            "in": false,
+                            "label": "interProjection",
+                            "varName": "interProjection",
+                            "portType": "",
+                            "dataType": "InterProjection"
+                        },
+                        {
+                            "id": "948674fa-6e23-5b07-a469-f70383c26ab7",
+                            "type": "default",
+                            "extras": {},
+                            "x": 1570,
+                            "y": 168,
+                            "name": "parameter-out-list-projections_list",
+                            "alignment": "right",
+                            "parentNode": "29fe7abc-4ce0-5d16-9234-27d8a87bb68f",
+                            "links": [
+                                "0d0817c7-e68b-507d-b661-9468b8c8b3b3"
+                            ],
+                            "in": false,
+                            "label": "projections_list",
+                            "varName": "projections_list",
+                            "portType": "",
+                            "dataType": "list"
+                        }
+                    ],
+                    "name": "MosaicInterProjection",
+                    "color": "rgb(0, 153, 153)",
+                    "portsInOrder": [
+                        "ff768f74-9dbb-5fc4-a6c4-201424a93a12",
+                        "1181aa37-7d81-5517-8fbf-3adfa59356ab",
+                        "4698f838-fe5d-550a-8459-f5b9cfb4de00",
+                        "f6152353-aa23-5dbf-99b9-50a945c7c36e",
+                        "71846c7b-f900-5d5b-a86a-bce624edc15f",
+                        "ef8d7121-e733-501c-9ed6-d73975aeb3bf",
+                        "4d8ec61f-b658-5ab0-8f37-d31c1507d514",
+                        "05127546-9861-5814-85eb-ac750425d37d",
+                        "a8353411-023b-5d4f-81fd-7001377b6ef6",
+                        "8c105d3b-16d8-5111-87dc-25897c93601b",
+                        "9478cb32-599d-5e69-9b5f-74697ef1c5e1",
+                        "53a471de-48be-5f3d-bfca-79c42b473ab0",
+                        "dcc806de-edb8-5040-a187-5ab901e9dda7",
+                        "782bc882-8fca-52fc-974e-5a9acb90f115"
+                    ],
+                    "portsOutOrder": [
+                        "47827712-fe4a-50f0-90de-0dba0f8289c6",
+                        "eb7b61b4-692f-5b40-ba01-c4b465129528",
+                        "948674fa-6e23-5b07-a469-f70383c26ab7"
+                    ]
+                },
+                "9d0db89d-d140-54dc-ba1d-899b2149a74e": {
+                    "id": "9d0db89d-d140-54dc-ba1d-899b2149a74e",
+                    "type": "custom-node",
+                    "selected": false,
+                    "extras": {
+                        "type": "debug",
+                        "path": "xai_components/xai_tvb_mosaic/network.py",
+                        "description": "Assemble and configure a Mosaic NetworkSet from subnetworks and inter-subnetwork projections, optionally slicing weights and lengths from a whole-brain TVB Connectivity.",
+                        "argumentDescriptions": {
+                            "subnets": "Single Subnetwork or list of Subnetwork instances composing the mosaic network.",
+                            "projections": "Optional list of InterProjection instances, single InterProjection, or connectivity projection specs.",
+                            "connectivity": "Optional TVB Connectivity; when provided, constructs the NetworkSet via NetworkSet.from_connectivity(...).",
+                            "conduction_speed": "Optional override conduction speed in mm/ms when slicing from Connectivity.",
+                            "intra_coupling": "Optional default coupling function for auto-generated intra-subnetwork projections.",
+                            "inter_coupling": "Optional default coupling function for auto-generated inter-subnetwork projections.",
+                            "network_set": "Output configured Mosaic NetworkSet instance.",
+                            "sweep_params": "Output sorted list of available sweepable parameter keys for the assembled NetworkSet."
+                        },
+                        "lineNo": [
+                            {
+                                "lineno": 37,
+                                "end_lineno": 103
+                            }
+                        ],
+                        "has_widget": false,
+                        "borderColor": "rgb(0,192,255)"
+                    },
+                    "x": 1700,
+                    "y": 100,
+                    "ports": [
+                        {
+                            "id": "9e134515-fb10-5c83-b866-de4bc597309e",
+                            "type": "default",
+                            "extras": {},
+                            "x": 1702,
+                            "y": 128,
+                            "name": "in-0",
+                            "alignment": "left",
+                            "parentNode": "9d0db89d-d140-54dc-ba1d-899b2149a74e",
+                            "links": [
+                                "0b532e0b-e362-546d-adb0-d13fdbce8f03"
+                            ],
+                            "in": true,
+                            "label": "\u25b6",
+                            "varName": "\u25b6",
+                            "portType": "",
+                            "dataType": ""
+                        },
+                        {
+                            "id": "45654e70-fd16-5bad-a4fb-224522e0715b",
+                            "type": "default",
+                            "extras": {},
+                            "x": 1930,
+                            "y": 128,
+                            "name": "out-0",
+                            "alignment": "right",
+                            "parentNode": "9d0db89d-d140-54dc-ba1d-899b2149a74e",
+                            "links": [
+                                "06431dae-1124-5cae-861b-367c7f3de6ea"
+                            ],
+                            "in": false,
+                            "label": "\u25b6",
+                            "varName": "\u25b6",
+                            "portType": "",
+                            "dataType": ""
+                        },
+                        {
+                            "id": "200a56e3-ca7b-5031-9c45-8b3bfad6e044",
+                            "type": "default",
+                            "extras": {},
+                            "x": 1702,
+                            "y": 148,
+                            "name": "parameter-Union[list, Subnetwork]-subnets",
+                            "alignment": "left",
+                            "parentNode": "9d0db89d-d140-54dc-ba1d-899b2149a74e",
+                            "links": [
+                                "fde67a23-046a-5d05-91cf-57fecef2ffff"
+                            ],
+                            "in": true,
+                            "label": "\u2605subnets",
+                            "varName": "subnets",
+                            "portType": "",
+                            "dataType": "Union[list, Subnetwork]"
+                        },
+                        {
+                            "id": "c957aa8b-5672-5638-bdb4-c1148e5a6fec",
+                            "type": "default",
+                            "extras": {},
+                            "x": 1702,
+                            "y": 168,
+                            "name": "parameter-any-projections",
+                            "alignment": "left",
+                            "parentNode": "9d0db89d-d140-54dc-ba1d-899b2149a74e",
+                            "links": [
+                                "0d0817c7-e68b-507d-b661-9468b8c8b3b3"
+                            ],
+                            "in": true,
+                            "label": "projections",
+                            "varName": "projections",
+                            "portType": "",
+                            "dataType": "any"
+                        },
+                        {
+                            "id": "a770b56d-830a-5d3a-b487-a743f53e3c00",
+                            "type": "default",
+                            "extras": {},
+                            "x": 1702,
+                            "y": 188,
+                            "name": "parameter-Connectivity-connectivity",
+                            "alignment": "left",
+                            "parentNode": "9d0db89d-d140-54dc-ba1d-899b2149a74e",
+                            "links": [
+                                "d80676dc-4f6e-54cb-9fd4-71e657870575"
+                            ],
+                            "in": true,
+                            "label": "connectivity",
+                            "varName": "connectivity",
+                            "portType": "",
+                            "dataType": "Connectivity"
+                        },
+                        {
+                            "id": "cfa97276-aca2-532d-8d1c-cbe9a9412858",
+                            "type": "default",
+                            "extras": {},
+                            "x": 1702,
+                            "y": 208,
+                            "name": "parameter-float-conduction_speed",
+                            "alignment": "left",
+                            "parentNode": "9d0db89d-d140-54dc-ba1d-899b2149a74e",
+                            "links": [],
+                            "in": true,
+                            "label": "conduction_speed",
+                            "varName": "conduction_speed",
+                            "portType": "",
+                            "dataType": "float"
+                        },
+                        {
+                            "id": "54fd2e17-e325-5352-8b72-09068595a5c5",
+                            "type": "default",
+                            "extras": {},
+                            "x": 1702,
+                            "y": 228,
+                            "name": "parameter-any-intra_coupling",
+                            "alignment": "left",
+                            "parentNode": "9d0db89d-d140-54dc-ba1d-899b2149a74e",
+                            "links": [],
+                            "in": true,
+                            "label": "intra_coupling",
+                            "varName": "intra_coupling",
+                            "portType": "",
+                            "dataType": "any"
+                        },
+                        {
+                            "id": "8b01836f-65a1-551a-87c6-169bf16e7193",
+                            "type": "default",
+                            "extras": {},
+                            "x": 1702,
+                            "y": 248,
+                            "name": "parameter-any-inter_coupling",
+                            "alignment": "left",
+                            "parentNode": "9d0db89d-d140-54dc-ba1d-899b2149a74e",
+                            "links": [],
+                            "in": true,
+                            "label": "inter_coupling",
+                            "varName": "inter_coupling",
+                            "portType": "",
+                            "dataType": "any"
+                        },
+                        {
+                            "id": "8d77145f-1efe-5e29-a17d-74d2b267f5ef",
+                            "type": "default",
+                            "extras": {},
+                            "x": 1930,
+                            "y": 148,
+                            "name": "parameter-out-NetworkSet-network_set",
+                            "alignment": "right",
+                            "parentNode": "9d0db89d-d140-54dc-ba1d-899b2149a74e",
+                            "links": [
+                                "3734fdd0-27e5-5457-8da2-bd5c5a9aa542"
+                            ],
+                            "in": false,
+                            "label": "network_set",
+                            "varName": "network_set",
+                            "portType": "",
+                            "dataType": "NetworkSet"
+                        },
+                        {
+                            "id": "30838264-4273-54f7-8dad-7bfa6920d3f0",
+                            "type": "default",
+                            "extras": {},
+                            "x": 1930,
+                            "y": 168,
+                            "name": "parameter-out-list-sweep_params",
+                            "alignment": "right",
+                            "parentNode": "9d0db89d-d140-54dc-ba1d-899b2149a74e",
+                            "links": [],
+                            "in": false,
+                            "label": "sweep_params",
+                            "varName": "sweep_params",
+                            "portType": "",
+                            "dataType": "list"
+                        }
+                    ],
+                    "name": "MosaicNetworkSet",
+                    "color": "rgb(0, 153, 153)",
+                    "portsInOrder": [
+                        "9e134515-fb10-5c83-b866-de4bc597309e",
+                        "200a56e3-ca7b-5031-9c45-8b3bfad6e044",
+                        "c957aa8b-5672-5638-bdb4-c1148e5a6fec",
+                        "a770b56d-830a-5d3a-b487-a743f53e3c00",
+                        "cfa97276-aca2-532d-8d1c-cbe9a9412858",
+                        "54fd2e17-e325-5352-8b72-09068595a5c5",
+                        "8b01836f-65a1-551a-87c6-169bf16e7193"
+                    ],
+                    "portsOutOrder": [
+                        "45654e70-fd16-5bad-a4fb-224522e0715b",
+                        "8d77145f-1efe-5e29-a17d-74d2b267f5ef",
+                        "30838264-4273-54f7-8dad-7bfa6920d3f0"
+                    ]
+                },
+                "9c94f4fa-2bfc-5166-b9ca-4afc6e555ad2": {
+                    "id": "9c94f4fa-2bfc-5166-b9ca-4afc6e555ad2",
+                    "type": "custom-node",
+                    "selected": false,
+                    "extras": {
+                        "type": "debug",
+                        "path": "xai_components/xai_tvb_monitors/monitors.py",
+                        "description": null,
+                        "argumentDescriptions": {},
+                        "lineNo": [
+                            {
+                                "lineno": 159,
+                                "end_lineno": 182
+                            }
+                        ],
+                        "has_widget": false,
+                        "borderColor": "rgb(0,192,255)"
+                    },
+                    "x": 1700,
+                    "y": 340,
+                    "ports": [
+                        {
+                            "id": "a73b1a1d-349d-5533-ba85-86d016475b05",
+                            "type": "default",
+                            "extras": {},
+                            "x": 1702,
+                            "y": 368,
+                            "name": "in-0",
+                            "alignment": "left",
+                            "parentNode": "9c94f4fa-2bfc-5166-b9ca-4afc6e555ad2",
+                            "links": [
+                                "06431dae-1124-5cae-861b-367c7f3de6ea"
+                            ],
+                            "in": true,
+                            "label": "\u25b6",
+                            "varName": "\u25b6",
+                            "portType": "",
+                            "dataType": ""
+                        },
+                        {
+                            "id": "e94fd00c-c74b-5585-801b-1eb3c480f07e",
+                            "type": "default",
+                            "extras": {},
+                            "x": 1930,
+                            "y": 368,
+                            "name": "out-0",
+                            "alignment": "right",
+                            "parentNode": "9c94f4fa-2bfc-5166-b9ca-4afc6e555ad2",
+                            "links": [
+                                "4e59adfd-aa88-5815-90aa-9ab38252328c"
+                            ],
+                            "in": false,
+                            "label": "\u25b6",
+                            "varName": "\u25b6",
+                            "portType": "",
+                            "dataType": ""
+                        },
+                        {
+                            "id": "37480fc6-2982-5042-845c-bf6bfda31cf8",
+                            "type": "default",
+                            "extras": {},
+                            "x": 1702,
+                            "y": 388,
+                            "name": "parameter-list-previous_monitors",
+                            "alignment": "left",
+                            "parentNode": "9c94f4fa-2bfc-5166-b9ca-4afc6e555ad2",
+                            "links": [],
+                            "in": true,
+                            "label": "previous_monitors",
+                            "varName": "previous_monitors",
+                            "portType": "",
+                            "dataType": "list"
+                        },
+                        {
+                            "id": "7f627f35-37ec-54d1-bc6d-96ddad8cefe7",
+                            "type": "default",
+                            "extras": {},
+                            "x": 1702,
+                            "y": 408,
+                            "name": "parameter-float-period",
+                            "alignment": "left",
+                            "parentNode": "9c94f4fa-2bfc-5166-b9ca-4afc6e555ad2",
+                            "links": [
+                                "6a9d3076-a2bb-51e1-8e18-17faf92f6903"
+                            ],
+                            "in": true,
+                            "label": "period",
+                            "varName": "period",
+                            "portType": "",
+                            "dataType": "float"
+                        },
+                        {
+                            "id": "41032af3-c9c5-517f-858d-246d3fdbb0f7",
+                            "type": "default",
+                            "extras": {},
+                            "x": 1702,
+                            "y": 428,
+                            "name": "parameter-list-variables_of_interest",
+                            "alignment": "left",
+                            "parentNode": "9c94f4fa-2bfc-5166-b9ca-4afc6e555ad2",
+                            "links": [],
+                            "in": true,
+                            "label": "variables_of_interest",
+                            "varName": "variables_of_interest",
+                            "portType": "",
+                            "dataType": "list"
+                        },
+                        {
+                            "id": "ae394cce-e05e-5981-bcfe-b3232cd31a3a",
+                            "type": "default",
+                            "extras": {},
+                            "x": 1930,
+                            "y": 388,
+                            "name": "parameter-out-list-temporalAverage",
+                            "alignment": "right",
+                            "parentNode": "9c94f4fa-2bfc-5166-b9ca-4afc6e555ad2",
+                            "links": [
+                                "76d0ef6e-02bf-531f-b31b-87f41f02953d"
+                            ],
+                            "in": false,
+                            "label": "temporalAverage",
+                            "varName": "temporalAverage",
+                            "portType": "",
+                            "dataType": "list"
+                        }
+                    ],
+                    "name": "TemporalAverage",
+                    "color": "rgb(247, 158, 27)",
+                    "portsInOrder": [
+                        "a73b1a1d-349d-5533-ba85-86d016475b05",
+                        "37480fc6-2982-5042-845c-bf6bfda31cf8",
+                        "7f627f35-37ec-54d1-bc6d-96ddad8cefe7",
+                        "41032af3-c9c5-517f-858d-246d3fdbb0f7"
+                    ],
+                    "portsOutOrder": [
+                        "e94fd00c-c74b-5585-801b-1eb3c480f07e",
+                        "ae394cce-e05e-5981-bcfe-b3232cd31a3a"
+                    ]
+                },
+                "8af6a9ec-2206-5e88-84a7-233e2fb9b072": {
+                    "id": "8af6a9ec-2206-5e88-84a7-233e2fb9b072",
+                    "type": "custom-node",
+                    "selected": false,
+                    "extras": {
+                        "type": "debug",
+                        "path": "xai_components/xai_tvb_mosaic/simulator.py",
+                        "description": "Configure and optionally run a Mosaic Simulator over a NetworkSet using the Python or compiled C++ backend, returning raw results and TVB TimeSeries outputs.",
+                        "argumentDescriptions": {
+                            "network_set": "Configured Mosaic NetworkSet instance to simulate.",
+                            "monitors": "Single TVB Monitor or list of Monitors (defaults to [TemporalAverage(period=1.0)] if omitted).",
+                            "simulation_length": "Total simulation duration in milliseconds (default: 100.0).",
+                            "backend": "Execution backend: 'auto' (C++ when available else Python), 'cpp', or 'python'.",
+                            "rng_mode": "Noise RNG mode: 'auto' ('philox' for C++, 'numpy' for Python), 'philox', or 'numpy'.",
+                            "connectivity": "Optional Connectivity attached to output TimeSeriesRegion objects when node counts match.",
+                            "run_simulation": "Whether to execute the simulation immediately (True) or only return the configured Simulator (False).",
+                            "simulator": "Output configured Mosaic Simulator instance.",
+                            "results": "Output list of raw (times, data) tuples returned by Mosaic Simulator.run().",
+                            "time_series_list": "Output list of configured TimeSeriesRegion or TimeSeries objects."
+                        },
+                        "lineNo": [
+                            {
+                                "lineno": 233,
+                                "end_lineno": 361
+                            }
+                        ],
+                        "has_widget": false,
+                        "borderColor": "rgb(0,192,255)"
+                    },
+                    "x": 2060,
+                    "y": 100,
+                    "ports": [
+                        {
+                            "id": "c9379dac-6867-5fdd-a57a-5a3db9ca850e",
+                            "type": "default",
+                            "extras": {},
+                            "x": 2062,
+                            "y": 128,
+                            "name": "in-0",
+                            "alignment": "left",
+                            "parentNode": "8af6a9ec-2206-5e88-84a7-233e2fb9b072",
+                            "links": [
+                                "4e59adfd-aa88-5815-90aa-9ab38252328c"
+                            ],
+                            "in": true,
+                            "label": "\u25b6",
+                            "varName": "\u25b6",
+                            "portType": "",
+                            "dataType": ""
+                        },
+                        {
+                            "id": "aa752568-eb80-54d4-83da-d020bbca13cf",
+                            "type": "default",
+                            "extras": {},
+                            "x": 2290,
+                            "y": 128,
+                            "name": "out-0",
+                            "alignment": "right",
+                            "parentNode": "8af6a9ec-2206-5e88-84a7-233e2fb9b072",
+                            "links": [
+                                "c776e1be-fc2e-51b2-beba-9ff0f2db7e45"
+                            ],
+                            "in": false,
+                            "label": "\u25b6",
+                            "varName": "\u25b6",
+                            "portType": "",
+                            "dataType": ""
+                        },
+                        {
+                            "id": "0deae0b0-6684-515e-a1af-022a823777fb",
+                            "type": "default",
+                            "extras": {},
+                            "x": 2062,
+                            "y": 148,
+                            "name": "parameter-NetworkSet-network_set",
+                            "alignment": "left",
+                            "parentNode": "8af6a9ec-2206-5e88-84a7-233e2fb9b072",
+                            "links": [
+                                "3734fdd0-27e5-5457-8da2-bd5c5a9aa542"
+                            ],
+                            "in": true,
+                            "label": "\u2605network_set",
+                            "varName": "network_set",
+                            "portType": "",
+                            "dataType": "NetworkSet"
+                        },
+                        {
+                            "id": "c3d950a9-c3b3-5020-932b-55f07bd410f6",
+                            "type": "default",
+                            "extras": {},
+                            "x": 2062,
+                            "y": 168,
+                            "name": "parameter-Union[list, Monitor]-monitors",
+                            "alignment": "left",
+                            "parentNode": "8af6a9ec-2206-5e88-84a7-233e2fb9b072",
+                            "links": [
+                                "76d0ef6e-02bf-531f-b31b-87f41f02953d"
+                            ],
+                            "in": true,
+                            "label": "monitors",
+                            "varName": "monitors",
+                            "portType": "",
+                            "dataType": "Union[list, Monitor]"
+                        },
+                        {
+                            "id": "d27f6563-1359-5b04-9dc5-a4242bd6f125",
+                            "type": "default",
+                            "extras": {},
+                            "x": 2062,
+                            "y": 188,
+                            "name": "parameter-float-simulation_length",
+                            "alignment": "left",
+                            "parentNode": "8af6a9ec-2206-5e88-84a7-233e2fb9b072",
+                            "links": [
+                                "3dca35d2-4ba7-5c54-a0ae-a72e2f0ff9d0"
+                            ],
+                            "in": true,
+                            "label": "simulation_length",
+                            "varName": "simulation_length",
+                            "portType": "",
+                            "dataType": "float"
+                        },
+                        {
+                            "id": "da996366-0178-5066-b450-bfd3d57800b5",
+                            "type": "default",
+                            "extras": {},
+                            "x": 2062,
+                            "y": 208,
+                            "name": "parameter-string-backend",
+                            "alignment": "left",
+                            "parentNode": "8af6a9ec-2206-5e88-84a7-233e2fb9b072",
+                            "links": [
+                                "e1d70228-302e-5a99-9644-3c9168194e7f"
+                            ],
+                            "in": true,
+                            "label": "backend",
+                            "varName": "backend",
+                            "portType": "",
+                            "dataType": "string"
+                        },
+                        {
+                            "id": "f7e1e7f2-7a32-5ac0-906c-435b43d30e73",
+                            "type": "default",
+                            "extras": {},
+                            "x": 2062,
+                            "y": 228,
+                            "name": "parameter-string-rng_mode",
+                            "alignment": "left",
+                            "parentNode": "8af6a9ec-2206-5e88-84a7-233e2fb9b072",
+                            "links": [],
+                            "in": true,
+                            "label": "rng_mode",
+                            "varName": "rng_mode",
+                            "portType": "",
+                            "dataType": "string"
+                        },
+                        {
+                            "id": "8baaba2e-2b41-5499-bd1b-d33e6b1b5f95",
+                            "type": "default",
+                            "extras": {},
+                            "x": 2062,
+                            "y": 248,
+                            "name": "parameter-Connectivity-connectivity",
+                            "alignment": "left",
+                            "parentNode": "8af6a9ec-2206-5e88-84a7-233e2fb9b072",
+                            "links": [],
+                            "in": true,
+                            "label": "connectivity",
+                            "varName": "connectivity",
+                            "portType": "",
+                            "dataType": "Connectivity"
+                        },
+                        {
+                            "id": "10242b4f-ac43-507c-93a5-e6c7f12e1a7a",
+                            "type": "default",
+                            "extras": {},
+                            "x": 2062,
+                            "y": 268,
+                            "name": "parameter-boolean-run_simulation",
+                            "alignment": "left",
+                            "parentNode": "8af6a9ec-2206-5e88-84a7-233e2fb9b072",
+                            "links": [
+                                "887524eb-8d3b-567d-9feb-ffd091180366"
+                            ],
+                            "in": true,
+                            "label": "run_simulation",
+                            "varName": "run_simulation",
+                            "portType": "",
+                            "dataType": "boolean"
+                        },
+                        {
+                            "id": "ad117cba-eb1f-5f47-9e8b-1a2cc1eee8ee",
+                            "type": "default",
+                            "extras": {},
+                            "x": 2290,
+                            "y": 148,
+                            "name": "parameter-out-TVBMosaicSimulator-simulator",
+                            "alignment": "right",
+                            "parentNode": "8af6a9ec-2206-5e88-84a7-233e2fb9b072",
+                            "links": [],
+                            "in": false,
+                            "label": "simulator",
+                            "varName": "simulator",
+                            "portType": "",
+                            "dataType": "TVBMosaicSimulator"
+                        },
+                        {
+                            "id": "0ae44796-459b-5f9f-90e7-ad4e8190b75e",
+                            "type": "default",
+                            "extras": {},
+                            "x": 2290,
+                            "y": 168,
+                            "name": "parameter-out-list-results",
+                            "alignment": "right",
+                            "parentNode": "8af6a9ec-2206-5e88-84a7-233e2fb9b072",
+                            "links": [],
+                            "in": false,
+                            "label": "results",
+                            "varName": "results",
+                            "portType": "",
+                            "dataType": "list"
+                        },
+                        {
+                            "id": "58e39bb2-b812-5914-82f8-e45dea67827f",
+                            "type": "default",
+                            "extras": {},
+                            "x": 2290,
+                            "y": 188,
+                            "name": "parameter-out-list-time_series_list",
+                            "alignment": "right",
+                            "parentNode": "8af6a9ec-2206-5e88-84a7-233e2fb9b072",
+                            "links": [],
+                            "in": false,
+                            "label": "time_series_list",
+                            "varName": "time_series_list",
+                            "portType": "",
+                            "dataType": "list"
+                        }
+                    ],
+                    "name": "MosaicSimulator",
+                    "color": "rgb(0, 153, 153)",
+                    "portsInOrder": [
+                        "c9379dac-6867-5fdd-a57a-5a3db9ca850e",
+                        "0deae0b0-6684-515e-a1af-022a823777fb",
+                        "c3d950a9-c3b3-5020-932b-55f07bd410f6",
+                        "d27f6563-1359-5b04-9dc5-a4242bd6f125",
+                        "da996366-0178-5066-b450-bfd3d57800b5",
+                        "f7e1e7f2-7a32-5ac0-906c-435b43d30e73",
+                        "8baaba2e-2b41-5499-bd1b-d33e6b1b5f95",
+                        "10242b4f-ac43-507c-93a5-e6c7f12e1a7a"
+                    ],
+                    "portsOutOrder": [
+                        "aa752568-eb80-54d4-83da-d020bbca13cf",
+                        "ad117cba-eb1f-5f47-9e8b-1a2cc1eee8ee",
+                        "0ae44796-459b-5f9f-90e7-ad4e8190b75e",
+                        "58e39bb2-b812-5914-82f8-e45dea67827f"
+                    ]
+                },
+                "f65fddb6-5e27-5a12-b4e0-ba6daf277264": {
+                    "id": "f65fddb6-5e27-5a12-b4e0-ba6daf277264",
+                    "type": "custom-node",
+                    "selected": false,
+                    "extras": {
+                        "type": "Finish",
+                        "borderColor": "rgb(0,192,255)"
+                    },
+                    "x": 2420,
+                    "y": 100,
+                    "ports": [
+                        {
+                            "id": "c611c518-a7b6-54cf-a629-57d125fc5a69",
+                            "type": "default",
+                            "extras": {},
+                            "x": 2422,
+                            "y": 128,
+                            "name": "in-0",
+                            "alignment": "left",
+                            "parentNode": "f65fddb6-5e27-5a12-b4e0-ba6daf277264",
+                            "links": [
+                                "c776e1be-fc2e-51b2-beba-9ff0f2db7e45"
+                            ],
+                            "in": true,
+                            "label": "\u25b6",
+                            "varName": "\u25b6",
+                            "portType": "",
+                            "dataType": ""
+                        }
+                    ],
+                    "name": "Finish",
+                    "color": "rgb(255,102,102)",
+                    "portsInOrder": [
+                        "c611c518-a7b6-54cf-a629-57d125fc5a69"
+                    ],
+                    "portsOutOrder": []
+                },
+                "73969be9-cb50-5060-8d12-79589150c7ef": {
+                    "id": "73969be9-cb50-5060-8d12-79589150c7ef",
+                    "type": "custom-node",
+                    "selected": false,
+                    "extras": {
+                        "type": "string",
+                        "attached": false,
+                        "borderColor": "rgb(0,192,255)"
+                    },
+                    "x": 472,
+                    "y": 148,
+                    "ports": [
+                        {
+                            "id": "51058ff9-902c-5177-8d69-c530131d87f2",
+                            "type": "default",
+                            "extras": {},
+                            "x": 562,
+                            "y": 172,
+                            "name": "out-0",
+                            "alignment": "right",
+                            "parentNode": "73969be9-cb50-5060-8d12-79589150c7ef",
+                            "links": [
+                                "a1d64782-4d69-5d78-b6ab-d82976401f04"
+                            ],
+                            "in": false,
+                            "label": "cortex",
+                            "varName": "cortex",
+                            "portType": "",
+                            "dataType": "string"
+                        }
+                    ],
+                    "name": "Literal String",
+                    "color": "lightpink",
+                    "portsInOrder": [],
+                    "portsOutOrder": [
+                        "51058ff9-902c-5177-8d69-c530131d87f2"
+                    ]
+                },
+                "878a90df-ca3e-56a5-a00d-80d4713b906d": {
+                    "id": "878a90df-ca3e-56a5-a00d-80d4713b906d",
+                    "type": "custom-node",
+                    "selected": false,
+                    "extras": {
+                        "type": "int",
+                        "attached": false,
+                        "borderColor": "rgb(0,192,255)"
+                    },
+                    "x": 472,
+                    "y": 268,
+                    "ports": [
+                        {
+                            "id": "8af46e71-ebbb-5ecd-ba30-720fa4e4d651",
+                            "type": "default",
+                            "extras": {},
+                            "x": 562,
+                            "y": 292,
+                            "name": "out-0",
+                            "alignment": "right",
+                            "parentNode": "878a90df-ca3e-56a5-a00d-80d4713b906d",
+                            "links": [
+                                "812edf99-0104-5714-889b-f3e732e22c9a"
+                            ],
+                            "in": false,
+                            "label": "4",
+                            "varName": "4",
+                            "portType": "",
+                            "dataType": "int"
+                        }
+                    ],
+                    "name": "Literal Integer",
+                    "color": "blue",
+                    "portsInOrder": [],
+                    "portsOutOrder": [
+                        "8af46e71-ebbb-5ecd-ba30-720fa4e4d651"
+                    ]
+                },
+                "a25a3eeb-dfe6-500d-a20b-4d6ebf619afe": {
+                    "id": "a25a3eeb-dfe6-500d-a20b-4d6ebf619afe",
+                    "type": "custom-node",
+                    "selected": false,
+                    "extras": {
+                        "type": "list",
+                        "attached": false,
+                        "borderColor": "rgb(0,192,255)"
+                    },
+                    "x": 472,
+                    "y": 348,
+                    "ports": [
+                        {
+                            "id": "b461338b-64a4-5c76-9883-7775972c31a9",
+                            "type": "default",
+                            "extras": {},
+                            "x": 562,
+                            "y": 372,
+                            "name": "out-0",
+                            "alignment": "right",
+                            "parentNode": "a25a3eeb-dfe6-500d-a20b-4d6ebf619afe",
+                            "links": [
+                                "09b52d9a-2e4f-54a7-9639-1627f6f78cb2"
+                            ],
+                            "in": false,
+                            "label": "0, 1, 2, 3",
+                            "varName": "0, 1, 2, 3",
+                            "portType": "",
+                            "dataType": "list"
+                        }
+                    ],
+                    "name": "Literal List",
+                    "color": "yellow",
+                    "portsInOrder": [],
+                    "portsOutOrder": [
+                        "b461338b-64a4-5c76-9883-7775972c31a9"
+                    ]
+                },
+                "6cf824f7-e844-527d-9e7e-4fc652a4fbd2": {
+                    "id": "6cf824f7-e844-527d-9e7e-4fc652a4fbd2",
+                    "type": "custom-node",
+                    "selected": false,
+                    "extras": {
+                        "type": "string",
+                        "attached": false,
+                        "borderColor": "rgb(0,192,255)"
+                    },
+                    "x": 832,
+                    "y": 148,
+                    "ports": [
+                        {
+                            "id": "80563f05-c5e4-5878-8087-f2ce9bc4e28e",
+                            "type": "default",
+                            "extras": {},
+                            "x": 922,
+                            "y": 172,
+                            "name": "out-0",
+                            "alignment": "right",
+                            "parentNode": "6cf824f7-e844-527d-9e7e-4fc652a4fbd2",
+                            "links": [
+                                "528ffb48-e101-59be-8a6e-d97128b7e6cb"
+                            ],
+                            "in": false,
+                            "label": "subcortex",
+                            "varName": "subcortex",
+                            "portType": "",
+                            "dataType": "string"
+                        }
+                    ],
+                    "name": "Literal String",
+                    "color": "lightpink",
+                    "portsInOrder": [],
+                    "portsOutOrder": [
+                        "80563f05-c5e4-5878-8087-f2ce9bc4e28e"
+                    ]
+                },
+                "1b1b14a8-b725-5cf6-ba07-a02efecfec48": {
+                    "id": "1b1b14a8-b725-5cf6-ba07-a02efecfec48",
+                    "type": "custom-node",
+                    "selected": false,
+                    "extras": {
+                        "type": "int",
+                        "attached": false,
+                        "borderColor": "rgb(0,192,255)"
+                    },
+                    "x": 832,
+                    "y": 268,
+                    "ports": [
+                        {
+                            "id": "4321bce0-a969-5864-bb27-4051db3d07a5",
+                            "type": "default",
+                            "extras": {},
+                            "x": 922,
+                            "y": 292,
+                            "name": "out-0",
+                            "alignment": "right",
+                            "parentNode": "1b1b14a8-b725-5cf6-ba07-a02efecfec48",
+                            "links": [
+                                "72a0915d-0558-5d9a-96be-d11390c04861"
+                            ],
+                            "in": false,
+                            "label": "2",
+                            "varName": "2",
+                            "portType": "",
+                            "dataType": "int"
+                        }
+                    ],
+                    "name": "Literal Integer",
+                    "color": "blue",
+                    "portsInOrder": [],
+                    "portsOutOrder": [
+                        "4321bce0-a969-5864-bb27-4051db3d07a5"
+                    ]
+                },
+                "93954d1c-78e5-564c-ae3f-2f4c18230d77": {
+                    "id": "93954d1c-78e5-564c-ae3f-2f4c18230d77",
+                    "type": "custom-node",
+                    "selected": false,
+                    "extras": {
+                        "type": "list",
+                        "attached": false,
+                        "borderColor": "rgb(0,192,255)"
+                    },
+                    "x": 832,
+                    "y": 348,
+                    "ports": [
+                        {
+                            "id": "aa05e7b2-ea05-5654-aaf8-791609677d6d",
+                            "type": "default",
+                            "extras": {},
+                            "x": 922,
+                            "y": 372,
+                            "name": "out-0",
+                            "alignment": "right",
+                            "parentNode": "93954d1c-78e5-564c-ae3f-2f4c18230d77",
+                            "links": [
+                                "35afc1f5-8105-5fb3-9282-95cebf8e9d53"
+                            ],
+                            "in": false,
+                            "label": "4, 5",
+                            "varName": "4, 5",
+                            "portType": "",
+                            "dataType": "list"
+                        }
+                    ],
+                    "name": "Literal List",
+                    "color": "yellow",
+                    "portsInOrder": [],
+                    "portsOutOrder": [
+                        "aa05e7b2-ea05-5654-aaf8-791609677d6d"
+                    ]
+                },
+                "a01766b1-344a-5d61-8926-a7c7fd2983b5": {
+                    "id": "a01766b1-344a-5d61-8926-a7c7fd2983b5",
+                    "type": "custom-node",
+                    "selected": false,
+                    "extras": {
+                        "type": "int",
+                        "attached": false,
+                        "borderColor": "rgb(0,192,255)"
+                    },
+                    "x": 1192,
+                    "y": 188,
+                    "ports": [
+                        {
+                            "id": "8b0d8995-146d-55dd-b881-79c9930d96cb",
+                            "type": "default",
+                            "extras": {},
+                            "x": 1282,
+                            "y": 212,
+                            "name": "out-0",
+                            "alignment": "right",
+                            "parentNode": "a01766b1-344a-5d61-8926-a7c7fd2983b5",
+                            "links": [
+                                "9d8d25d9-5528-5a98-b231-f2c307b6eee6"
+                            ],
+                            "in": false,
+                            "label": "0",
+                            "varName": "0",
+                            "portType": "",
+                            "dataType": "int"
+                        }
+                    ],
+                    "name": "Literal Integer",
+                    "color": "blue",
+                    "portsInOrder": [],
+                    "portsOutOrder": [
+                        "8b0d8995-146d-55dd-b881-79c9930d96cb"
+                    ]
+                },
+                "31bc4fe1-806e-5553-acb0-94b68c8b2512": {
+                    "id": "31bc4fe1-806e-5553-acb0-94b68c8b2512",
+                    "type": "custom-node",
+                    "selected": false,
+                    "extras": {
+                        "type": "int",
+                        "attached": false,
+                        "borderColor": "rgb(0,192,255)"
+                    },
+                    "x": 1192,
+                    "y": 258,
+                    "ports": [
+                        {
+                            "id": "d8b427a1-5a92-5be8-870e-3b9800db1ba3",
+                            "type": "default",
+                            "extras": {},
+                            "x": 1282,
+                            "y": 282,
+                            "name": "out-0",
+                            "alignment": "right",
+                            "parentNode": "31bc4fe1-806e-5553-acb0-94b68c8b2512",
+                            "links": [
+                                "db2fd6d7-de7f-5562-86d6-dfd21a4c73e0"
+                            ],
+                            "in": false,
+                            "label": "0",
+                            "varName": "0",
+                            "portType": "",
+                            "dataType": "int"
+                        }
+                    ],
+                    "name": "Literal Integer",
+                    "color": "blue",
+                    "portsInOrder": [],
+                    "portsOutOrder": [
+                        "d8b427a1-5a92-5be8-870e-3b9800db1ba3"
+                    ]
+                },
+                "4897af61-297c-5bc4-8dbe-1a44856dbf6b": {
+                    "id": "4897af61-297c-5bc4-8dbe-1a44856dbf6b",
+                    "type": "custom-node",
+                    "selected": false,
+                    "extras": {
+                        "type": "numpy.ndarray",
+                        "attached": false,
+                        "borderColor": "rgb(0,192,255)"
+                    },
+                    "x": 1192,
+                    "y": 328,
+                    "ports": [
+                        {
+                            "id": "c8ae5884-2b8a-59c2-a5f6-fecdcf36bb4b",
+                            "type": "default",
+                            "extras": {},
+                            "x": 1282,
+                            "y": 352,
+                            "name": "out-0",
+                            "alignment": "right",
+                            "parentNode": "4897af61-297c-5bc4-8dbe-1a44856dbf6b",
+                            "links": [
+                                "90f8d92d-ddaa-595b-8035-7d243e09394d"
+                            ],
+                            "in": false,
+                            "label": "[[1]]",
+                            "varName": "[[1]]",
+                            "portType": "",
+                            "dataType": "numpy.ndarray"
+                        }
+                    ],
+                    "name": "Literal Numpy Array",
+                    "color": "lightgreen",
+                    "portsInOrder": [],
+                    "portsOutOrder": [
+                        "c8ae5884-2b8a-59c2-a5f6-fecdcf36bb4b"
+                    ]
+                },
+                "1d689802-00c7-5808-a01a-69ae156d467d": {
+                    "id": "1d689802-00c7-5808-a01a-69ae156d467d",
+                    "type": "custom-node",
+                    "selected": false,
+                    "extras": {
+                        "type": "numpy.ndarray",
+                        "attached": false,
+                        "borderColor": "rgb(0,192,255)"
+                    },
+                    "x": 1132,
+                    "y": 398,
+                    "ports": [
+                        {
+                            "id": "f08bdc45-23eb-5e33-b915-bb865c7ff3c3",
+                            "type": "default",
+                            "extras": {},
+                            "x": 1222,
+                            "y": 422,
+                            "name": "out-0",
+                            "alignment": "right",
+                            "parentNode": "1d689802-00c7-5808-a01a-69ae156d467d",
+                            "links": [
+                                "694b6508-e7e8-5f2d-b2f9-7355176ad070"
+                            ],
+                            "in": false,
+                            "label": "[[0.1, 0.2, 0.0, 0.0], [0.0, 0.1, 0.2, 0.0]]",
+                            "varName": "[[0.1, 0.2, 0.0, 0.0], [0.0, 0.1, 0.2, 0.0]]",
+                            "portType": "",
+                            "dataType": "numpy.ndarray"
+                        }
+                    ],
+                    "name": "Literal Numpy Array",
+                    "color": "lightgreen",
+                    "portsInOrder": [],
+                    "portsOutOrder": [
+                        "f08bdc45-23eb-5e33-b915-bb865c7ff3c3"
+                    ]
+                },
+                "1d3a6b5f-8057-5a1d-a0e5-d56782e83105": {
+                    "id": "1d3a6b5f-8057-5a1d-a0e5-d56782e83105",
+                    "type": "custom-node",
+                    "selected": false,
+                    "extras": {
+                        "type": "float",
+                        "attached": false,
+                        "borderColor": "rgb(0,192,255)"
+                    },
+                    "x": 1192,
+                    "y": 488,
+                    "ports": [
+                        {
+                            "id": "e0f3a920-3c69-5da4-818e-c2e47c2e2d09",
+                            "type": "default",
+                            "extras": {},
+                            "x": 1282,
+                            "y": 512,
+                            "name": "out-0",
+                            "alignment": "right",
+                            "parentNode": "1d3a6b5f-8057-5a1d-a0e5-d56782e83105",
+                            "links": [
+                                "11151e49-b3a0-5984-a251-f7f60c2b7483"
+                            ],
+                            "in": false,
+                            "label": "0.1",
+                            "varName": "0.1",
+                            "portType": "",
+                            "dataType": "float"
+                        }
+                    ],
+                    "name": "Literal Float",
+                    "color": "green",
+                    "portsInOrder": [],
+                    "portsOutOrder": [
+                        "e0f3a920-3c69-5da4-818e-c2e47c2e2d09"
+                    ]
+                },
+                "21cf89c5-897d-531d-8968-4c6306c4ab92": {
+                    "id": "21cf89c5-897d-531d-8968-4c6306c4ab92",
+                    "type": "custom-node",
+                    "selected": false,
+                    "extras": {
+                        "type": "float",
+                        "attached": false,
+                        "borderColor": "rgb(0,192,255)"
+                    },
+                    "x": 1562,
+                    "y": 428,
+                    "ports": [
+                        {
+                            "id": "5a712318-aa0c-579b-a145-714ebcf4ec1f",
+                            "type": "default",
+                            "extras": {},
+                            "x": 1652,
+                            "y": 452,
+                            "name": "out-0",
+                            "alignment": "right",
+                            "parentNode": "21cf89c5-897d-531d-8968-4c6306c4ab92",
+                            "links": [
+                                "6a9d3076-a2bb-51e1-8e18-17faf92f6903"
+                            ],
+                            "in": false,
+                            "label": "1.0",
+                            "varName": "1.0",
+                            "portType": "",
+                            "dataType": "float"
+                        }
+                    ],
+                    "name": "Literal Float",
+                    "color": "green",
+                    "portsInOrder": [],
+                    "portsOutOrder": [
+                        "5a712318-aa0c-579b-a145-714ebcf4ec1f"
+                    ]
+                },
+                "80dd04cf-c752-5be4-8a54-32b7be5c1f9e": {
+                    "id": "80dd04cf-c752-5be4-8a54-32b7be5c1f9e",
+                    "type": "custom-node",
+                    "selected": false,
+                    "extras": {
+                        "type": "float",
+                        "attached": false,
+                        "borderColor": "rgb(0,192,255)"
+                    },
+                    "x": 1912,
+                    "y": 228,
+                    "ports": [
+                        {
+                            "id": "3ab354cb-72c3-5259-96bd-974027ef1668",
+                            "type": "default",
+                            "extras": {},
+                            "x": 2002,
+                            "y": 252,
+                            "name": "out-0",
+                            "alignment": "right",
+                            "parentNode": "80dd04cf-c752-5be4-8a54-32b7be5c1f9e",
+                            "links": [
+                                "3dca35d2-4ba7-5c54-a0ae-a72e2f0ff9d0"
+                            ],
+                            "in": false,
+                            "label": "20.0",
+                            "varName": "20.0",
+                            "portType": "",
+                            "dataType": "float"
+                        }
+                    ],
+                    "name": "Literal Float",
+                    "color": "green",
+                    "portsInOrder": [],
+                    "portsOutOrder": [
+                        "3ab354cb-72c3-5259-96bd-974027ef1668"
+                    ]
+                },
+                "dd4cc183-147c-5563-a189-64cf30490332": {
+                    "id": "dd4cc183-147c-5563-a189-64cf30490332",
+                    "type": "custom-node",
+                    "selected": false,
+                    "extras": {
+                        "type": "string",
+                        "attached": false,
+                        "borderColor": "rgb(0,192,255)"
+                    },
+                    "x": 1912,
+                    "y": 308,
+                    "ports": [
+                        {
+                            "id": "6709a682-0500-5f13-b53b-4a570468d6ef",
+                            "type": "default",
+                            "extras": {},
+                            "x": 2002,
+                            "y": 332,
+                            "name": "out-0",
+                            "alignment": "right",
+                            "parentNode": "dd4cc183-147c-5563-a189-64cf30490332",
+                            "links": [
+                                "e1d70228-302e-5a99-9644-3c9168194e7f"
+                            ],
+                            "in": false,
+                            "label": "auto",
+                            "varName": "auto",
+                            "portType": "",
+                            "dataType": "string"
+                        }
+                    ],
+                    "name": "Literal String",
+                    "color": "lightpink",
+                    "portsInOrder": [],
+                    "portsOutOrder": [
+                        "6709a682-0500-5f13-b53b-4a570468d6ef"
+                    ]
+                },
+                "393d042f-c740-5964-9634-a96601819d11": {
+                    "id": "393d042f-c740-5964-9634-a96601819d11",
+                    "type": "custom-node",
+                    "selected": false,
+                    "extras": {
+                        "type": "boolean",
+                        "attached": false,
+                        "borderColor": "rgb(0,192,255)"
+                    },
+                    "x": 1912,
+                    "y": 428,
+                    "ports": [
+                        {
+                            "id": "d36b2bd3-1b9c-5e74-b2ea-2aee916374d9",
+                            "type": "default",
+                            "extras": {},
+                            "x": 2002,
+                            "y": 452,
+                            "name": "out-0",
+                            "alignment": "right",
+                            "parentNode": "393d042f-c740-5964-9634-a96601819d11",
+                            "links": [
+                                "887524eb-8d3b-567d-9feb-ffd091180366"
+                            ],
+                            "in": false,
+                            "label": "True",
+                            "varName": "True",
+                            "portType": "",
+                            "dataType": "boolean"
+                        }
+                    ],
+                    "name": "Literal Boolean",
+                    "color": "red",
+                    "portsInOrder": [],
+                    "portsOutOrder": [
+                        "d36b2bd3-1b9c-5e74-b2ea-2aee916374d9"
+                    ]
+                }
+            }
+        }
+    ]
+}

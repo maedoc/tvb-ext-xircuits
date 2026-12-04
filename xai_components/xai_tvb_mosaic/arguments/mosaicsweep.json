@@ -1,0 +1,22 @@
+{
+    "description": "Run paired or Cartesian-grid parameter sweeps over a Mosaic NetworkSet using the compiled C++ sweep runner or Python fallback.",
+    "arguments": {
+        "network_set": "Configured Mosaic NetworkSet instance whose parameters are swept.",
+        "sweeps": "Dictionary mapping canonical parameter names (see MosaicNetworkSet.sweep_params) to parameter value sequences.",
+        "nstep": "Explicit number of integration steps; if <= 0, computed from simulation_length and minimum subnetwork dt.",
+        "simulation_length": "Simulation duration in milliseconds used when nstep <= 0 (default: 100.0).",
+        "grid": "If True, evaluate the Cartesian product grid of parameter sequences; if False, zip them elementwise.",
+        "monitor": "Monitor mode string for sweep traces: 'tavg', 'raw', 'subsample', 'bold', 'features', or 'none' (default: 'tavg').",
+        "monitor_period": "Downsampling step interval for 'tavg' or 'subsample' monitor recordings.",
+        "bold_period": "Optional BOLD TR period in milliseconds when monitor='bold' (default: 2000.0).",
+        "features": "Optional feature name or list of summary feature names computed on the swept simulations.",
+        "feature_params": "Optional dictionary of extra parameters forwarded to sweep feature extraction.",
+        "retain_traces": "Whether to retain full recorded simulation traces in sweep_result.",
+        "workers": "Optional number of parallel worker threads.",
+        "seed": "Random seed for stochastic simulation sweeps (default: 42).",
+        "shared_noise": "Whether all parameter points share common noise realizations.",
+        "sweep_result": "Output SweepResult object containing traces, times, sweep_values, and optional online_features.",
+        "sweep_values": "Output 2D ndarray of swept parameter rows.",
+        "features_table": "Output dictionary mapping feature names (single subnet) or subnet names -> feature dicts (multi-subnet)."
+    }
+}

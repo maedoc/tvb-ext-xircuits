@@ -1,0 +1,15 @@
+{
+    "description": "Configure and optionally run a Mosaic Simulator over a NetworkSet using the Python or compiled C++ backend, returning raw results and TVB TimeSeries outputs.",
+    "arguments": {
+        "network_set": "Configured Mosaic NetworkSet instance to simulate.",
+        "monitors": "Single TVB Monitor or list of Monitors (defaults to [TemporalAverage(period=1.0)] if omitted).",
+        "simulation_length": "Total simulation duration in milliseconds (default: 100.0).",
+        "backend": "Execution backend: 'auto' (C++ when available else Python), 'cpp', or 'python'.",
+        "rng_mode": "Noise RNG mode: 'auto' ('philox' for C++, 'numpy' for Python), 'philox', or 'numpy'.",
+        "connectivity": "Optional Connectivity attached to output TimeSeriesRegion objects when node counts match.",
+        "run_simulation": "Whether to execute the simulation immediately (True) or only return the configured Simulator (False).",
+        "simulator": "Output configured Mosaic Simulator instance.",
+        "results": "Output list of raw (times, data) tuples returned by Mosaic Simulator.run().",
+        "time_series_list": "Output list of configured TimeSeriesRegion or TimeSeries objects."
+    }
+}

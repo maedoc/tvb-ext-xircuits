@@ -1,0 +1,12 @@
+{
+    "description": "Create a Gamma prior parameterized by shape and rate, with optional upstream prior chaining.",
+    "arguments": {
+        "name": "Parameter name string or list of parameter names (default: 'theta_0').",
+        "shape": "Positive Gamma concentration/shape parameter (scalar or array).",
+        "rate": "Positive Gamma inverse-scale/rate parameter (scalar or array).",
+        "transform": "Optional parameter transform name or list (default: 'identity').",
+        "previous_priors": "Optional upstream list of marginal priors to extend without mutating caller inputs.",
+        "prior": "Output Gamma prior instance.",
+        "priors_list": "Output list extending previous_priors with the new prior."
+    }
+}

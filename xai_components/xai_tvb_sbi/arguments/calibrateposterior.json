@@ -1,0 +1,24 @@
+{
+    "description": "Evaluate Simulation-Based Calibration (SBC) ranks, KS uniformity p-values, empirical vs. nominal coverage, shrinkage, and posterior z-scores, saving 'calibration_report.npz'. Input source precedence: (1) calibration_bank, (2) explicit (theta_cal, x_cal), (3) inline simulator_or_net.",
+    "arguments": {
+        "posterior": "Trained AmortizedPosterior or NPE instance to evaluate.",
+        "calibration_bank": "Optional held-out SimulationBank supplying (theta_cal, x_cal) pairs.",
+        "simulator_or_net": "Optional Mosaic NetworkSet or simulator used to generate held-out calibration runs.",
+        "prior": "Prior distribution matching the inferred parameters (auto-resolved from posterior when omitted).",
+        "feature_pipeline": "Optional FeaturePipeline used when simulating held-out calibration runs.",
+        "param_names": "Optional list of parameter names.",
+        "theta_cal": "Optional explicit array of held-out ground-truth parameters (N_cal x D).",
+        "x_cal": "Optional explicit array of held-out observations paired with theta_cal.",
+        "n_calibration": "Number of calibration test cases to simulate when simulator_or_net is used (default: 100).",
+        "n_posterior_samples": "Number of posterior samples drawn per calibration point (default: 200).",
+        "levels": "Credibility levels in (0, 1) evaluated for central and HPD coverage (default: [0.5, 0.9]).",
+        "simulation_length": "Simulation duration in milliseconds when simulating calibration traces.",
+        "monitors": "Optional list of TVB Monitors when simulating calibration traces.",
+        "seed": "Random seed for calibration sampling (default: 10042, distinct from training seed 42).",
+        "n_threads": "Worker thread count (0 selects automatic).",
+        "attn_bias": "Optional structural/attention bias array for AttnMAF posteriors (requires backend='numpy').",
+        "backend": "Execution backend selector ('auto', 'cpp', or 'numpy').",
+        "output_dir": "Optional directory where 'calibration_report.npz' is written for viewer inspection.",
+        "calibration_report": "Output PosteriorCalibrationReport datatype."
+    }
+}

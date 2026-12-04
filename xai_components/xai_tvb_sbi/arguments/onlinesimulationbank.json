@@ -1,0 +1,24 @@
+{
+    "description": "Run prior-predictive simulations from a Mosaic NetworkSet or callable simulator to build and optionally save a SimulationBank ('simulation_bank.npz').",
+    "arguments": {
+        "simulator_or_net": "Configured Mosaic NetworkSet, Simulator, or Python callable(theta) simulator.",
+        "prior": "TVB SBI prior distribution (e.g. ProductPrior or BoxUniform) from which parameters are drawn.",
+        "feature_pipeline": "Optional FeaturePipeline transforming raw traces into feature vectors/tokens.",
+        "param_names": "Optional override list of parameter names mapped onto simulator parameters.",
+        "n_sims": "Number of prior-predictive Monte Carlo simulations to execute (default: 1000).",
+        "simulation_length": "Simulation duration in milliseconds per rollout.",
+        "n_steps": "Optional explicit number of integration steps overriding simulation_length.",
+        "monitors": "Optional list of TVB Monitor instances overriding default sweep/simulator monitors.",
+        "chunk_size": "Number of simulations per batch chunk (0 processes in a single batch).",
+        "seed": "Random seed for prior parameter sampling (default: 42).",
+        "noise_seed": "Random seed for stochastic simulation noise (default: 1337).",
+        "n_threads": "Number of worker threads for C++ simulations (0 selects automatic threading).",
+        "discard_invalid": "Whether invalid/divergent simulations are filtered out of the valid bank.",
+        "state_abs_bound": "Optional absolute state amplitude threshold marking divergent runs invalid (0.0 disables bound).",
+        "backend": "Simulation backend selector ('auto', 'cpp', or 'python').",
+        "output_dir": "Optional directory where 'simulation_bank.npz' is written for viewer inspection.",
+        "simulation_bank": "Output SimulationBank datatype.",
+        "theta": "Output ndarray of sampled parameter vectors.",
+        "features": "Output ndarray of extracted summary features or token sequences."
+    }
+}

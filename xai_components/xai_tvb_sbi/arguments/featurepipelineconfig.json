@@ -1,0 +1,25 @@
+{
+    "description": "Configure a TVB SBI FeaturePipeline for extracting summary features or token sequences from simulation traces, automatically extracting lower-triangle structural connectivity weights when a Connectivity is supplied.",
+    "arguments": {
+        "features": "Feature name, list of feature names, or FeaturePipeline specification dict (e.g. ['mean', 'std'] or ['mean', 'fc_summary', 'fc_sc_corr']).",
+        "burn_in_ms": "Initial transient duration in milliseconds discarded before computing features (default: 0.0).",
+        "windows_ms": "Optional list of time-window [start_ms, end_ms] intervals for windowed feature extraction.",
+        "monitor_names": "Optional monitor name or list of monitor names for multi-monitor pipelines.",
+        "voi_indices": "Optional variable-of-interest index list or per-monitor mapping dict.",
+        "peak_threshold": "Amplitude threshold used by spike/peak detection features (default: 0.0).",
+        "peak_min_distance_ms": "Minimum inter-peak distance in milliseconds (default: 10.0).",
+        "connectivity": "Optional TVB Connectivity or NxN array from which lower-triangle SC weights are extracted automatically.",
+        "sc_tril": "Optional explicit 1D structural connectivity lower-triangle vector used by 'fc_sc_corr'.",
+        "fcd_win_samples": "Window length in samples for functional connectivity dynamics (FCD).",
+        "fcd_step_samples": "Step stride in samples for functional connectivity dynamics (FCD).",
+        "stft_win_samples": "Window length in samples for STFT time-frequency features.",
+        "stft_hop_samples": "Hop size in samples for STFT time-frequency features.",
+        "stft_f_max_hz": "Maximum frequency in Hz retained by STFT spectral features.",
+        "spatial_reduction": "Optional spatial aggregation mode across regions (e.g. 'mean', 'roi_subset', or region reduction).",
+        "roi_indices": "Optional subset list of ROI indices to restrict spatial feature computation.",
+        "fs": "Optional sampling rate in Hz (inferred from simulation time step or TimeSeries when omitted).",
+        "nan_fill_value": "Replacement value for non-finite feature entries (when set).",
+        "feature_params": "Optional dictionary of additional feature keyword parameters.",
+        "feature_pipeline": "Output configured FeaturePipeline instance."
+    }
+}

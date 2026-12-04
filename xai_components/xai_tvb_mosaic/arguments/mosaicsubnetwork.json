@@ -1,0 +1,17 @@
+{
+    "description": "Build a Mosaic Subnetwork pairing a neural mass Model and Integrator with optional monitors, intra-subnetwork projections, stimuli, and local connectivity.",
+    "arguments": {
+        "name": "Unique string identifier for the subnetwork (default: 'subnet_0').",
+        "model": "TVB neural mass Model instance governing subnetwork node dynamics.",
+        "scheme": "TVB Integrator scheme for numerical integration (defaults to HeunDeterministic(dt=0.1) if omitted).",
+        "nnodes": "Number of nodes in the subnetwork (default: 1).",
+        "node_indices": "Optional 1D integer array or list mapping subnetwork nodes back to global connectome indices.",
+        "monitors": "Optional TVB Monitor, Recorder, or list attached locally to this subnetwork (deep-copied).",
+        "projections": "Optional IntraProjection or list coupling nodes inside this subnetwork (deep-copied).",
+        "stimuli": "Optional list of Mosaic Stim instances, dicts, or (pattern, target_cvar, projection_scale) tuples.",
+        "local_connectivity": "Optional surface LocalConnectivityProjection for spatially extended subnetworks.",
+        "previous_subnets": "Optional upstream list of Subnetwork instances to extend for chaining into MosaicNetworkSet.",
+        "subnetwork": "Output configured Mosaic Subnetwork instance.",
+        "subnets_list": "Output list extending previous_subnets with the newly constructed Subnetwork."
+    }
+}

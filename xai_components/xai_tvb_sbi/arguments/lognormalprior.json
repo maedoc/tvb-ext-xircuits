@@ -1,0 +1,12 @@
+{
+    "description": "Create a LogNormal prior parameterized by log-space location mu and scale sigma, with optional upstream chaining.",
+    "arguments": {
+        "name": "Parameter name string or list of parameter names (default: 'theta_0').",
+        "mu": "Log-space mean parameter(s).",
+        "sigma": "Positive log-space standard deviation parameter(s).",
+        "transform": "Optional parameter transform name or list (default: 'identity').",
+        "previous_priors": "Optional upstream list of marginal priors to extend without mutating caller inputs.",
+        "prior": "Output LogNormal prior instance.",
+        "priors_list": "Output list extending previous_priors with the new prior."
+    }
+}
