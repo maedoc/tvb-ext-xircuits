@@ -38,6 +38,7 @@ export class RunSwitcher extends ReactWidget {
                                 value={runType}
                                 aria-label={'Run type'}
                                 title={'Select the run type'}
+                                style={{ whiteSpace: 'nowrap', minWidth: '120px' }}
                             >
                                 <option value="run" >Local Run</option>
                                 {/*<option value="run-dont-compile">Local Run w/o Compile</option>*/}
@@ -53,6 +54,7 @@ export class RunSwitcher extends ReactWidget {
                             value={value}
                             aria-label={'Run type'}
                             title={'Select the run type'}
+                            style={{ whiteSpace: 'nowrap', minWidth: '120px' }}
                         >
                             <option value="run" >Local Run</option>
                             {/*<option value="run-dont-compile">Run w/o Compile</option>*/}

@@ -11,6 +11,9 @@
     z-index: 999;
     padding: 0.5rem;
 }
+.description-tooltip.description-tooltip-below{
+    top: calc(100% + 8px);
+}
 .description-tooltip .close {
     right: 4px;
     margin-right: -0.25rem;

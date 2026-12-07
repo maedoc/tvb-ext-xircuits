@@ -649,8 +649,9 @@ export const BodyWidget: FC<BodyWidgetProps> = ({
 		}
 	};
 
-	const saveAndCompileAndRun = async () => {
+	const runInProgressRef = useRef<boolean>(false);
 
+	const saveAndCompileAndRun = async () => {
 		//This is to avoid running xircuits while in dirty state
 		if (contextRef.current.model.dirty) {
 			const dialogResult = await showDialog({
@@ -686,47 +687,50 @@ export const BodyWidget: FC<BodyWidgetProps> = ({
 
 		// Only compile when 'Run' is chosen
 		if (runType !== 'run-dont-compile') {
-			commands.execute(commandIDs.compileFile, { componentList });
+			const compiledOk = await commands.execute(commandIDs.compileFile, { componentList });
+			if (!compiledOk) {
+				Notification.error("Failed to generate compiled code. Please check console logs for more details.", { autoClose: 5000 });
+				return;
+			}
 			setCompiled(true);
 		}
 
 		// Run Mode
-		context.ready.then(async () => {
-			const workflow_path = context.path;
-			const model_path = workflow_path.split(".xircuits")[0] + ".py";
-			let code = startRunOutputStr();
-	
-			let result;
-	
-			if (runType == 'run') {
-				result = await handleLocalRunDialog();
-				if (result.status === 'ok') {
+		await context.ready;
+		const workflow_path = context.path;
+		const model_path = workflow_path.split(".xircuits")[0] + ".py";
+		let code = startRunOutputStr();
+
+		let result;
+
+		if (runType == 'run') {
+			result = await handleLocalRunDialog();
+			if (result.status === 'ok') {
 				code += `%run "${model_path}" ${result.args}`;
 				commands.execute(commandIDs.executeToOutputPanel, { code });
-				}
-				else if (result.status === 'cancelled') {
-				console.log("Run operation cancelled by user.");
-				}
 			}
+			else if (result.status === 'cancelled') {
+				console.log("Run operation cancelled by user.");
+			}
+		}
 
-			else if (runType == 'remote-run') {
-				result = await handleRemoteRunDialog();
-				if (result.status === 'ok') {
+		else if (runType == 'remote-run') {
+			result = await handleRemoteRunDialog();
+			if (result.status === 'ok') {
 				code += buildRemoteRunCommand(model_path, result.args);
 				commands.execute(commandIDs.executeToOutputPanel, { code });
-				}
 			}
+		}
 
-			else if (runType === 'terminal-run') {
-				commands.execute(commandIDs.executeToTerminal, {
-					command: `tvbextxircuits run ${workflow_path}`
-				});
-			}
+		else if (runType === 'terminal-run') {
+			commands.execute(commandIDs.executeToTerminal, {
+				command: `tvbextxircuits run ${workflow_path}`
+			});
+		}
 
-			else {
-				console.log("Unknown runType or user cancelled.");
-			}
-		})
+		else {
+			console.log("Unknown runType or user cancelled.");
+		}
 	}
 
 	const handleRunClick = async () => {
@@ -735,10 +739,21 @@ export const BodyWidget: FC<BodyWidgetProps> = ({
 		if (shell.currentWidget?.id !== widgetId) {
 			return;
 		}
-		if(runType == 'remote-run'){
-			await getRemoteRunTypeFromConfig();
+		if (runInProgressRef.current) {
+			return;
 		}
-		await saveAndCompileAndRun();
+		runInProgressRef.current = true;
+		if (document.activeElement instanceof HTMLElement) {
+			document.activeElement.blur();
+		}
+		try {
+			if(runType == 'remote-run'){
+				await getRemoteRunTypeFromConfig();
+			}
+			await saveAndCompileAndRun();
+		} finally {
+			runInProgressRef.current = false;
+		}
 	}
 
 	const handleLockClick = () => {

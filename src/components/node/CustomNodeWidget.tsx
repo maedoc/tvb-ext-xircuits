@@ -401,9 +401,23 @@ const ComponentLibraryNode = ({ node, engine, shell, app, handleDeletableNode })
         node.getOptions().extras["borderColor"] = "rgb(0,192,255)";
     };
 
+    const isTooltipOpen = showDescription || showParamDescriptionList.some(Boolean);
+    let placeTooltipBelow = false;
+    if (isTooltipOpen) {
+        if (elementRef.current != null) {
+            const canvasTop = engine.getCanvas()?.getBoundingClientRect().top ?? 0;
+            const zoomScale = (engine.getModel()?.getZoomLevel?.() ?? 100) / 100;
+            placeTooltipBelow =
+                elementRef.current.getBoundingClientRect().top - canvasTop < 310 * zoomScale;
+        } else {
+            placeTooltipBelow = node.getPosition().y < 290;
+        }
+    }
+
     return (
         <div style={{ position: "relative" }}>
-            {(showDescription || showParamDescriptionList.reduce((prev, cur) => prev || cur, false)) && <div className="description-tooltip">
+            {isTooltipOpen && (
+                <div className={`description-tooltip${placeTooltipBelow ? " description-tooltip-below" : ""}`}>
                 <div data-no-drag style={{ cursor: "default" }} ref={tooltipDescriptionRef}>
                     <button type="button" className="close" data-dismiss="modal" aria-label="Close"
                             onClick={async () => {
@@ -421,7 +435,8 @@ const ComponentLibraryNode = ({ node, engine, shell, app, handleDeletableNode })
                         </div>
                     </div>
                 </div>
-            </div>}
+            </div>
+            )}
             <S.Node
                 className={"node library-node "+(node.isSelected() ? "selected" : "")}
                 onMouseDown={addGrabbing} onMouseUp={removeGrabbing}

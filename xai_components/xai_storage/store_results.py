@@ -112,6 +112,8 @@ def _store_batch_files(data_value, temp_local_directory, save_format):
 
 @xai_component(color='rgb(153,0,102)')
 class StoreResultsToDrive(ComponentWithWidget):
+    """Store TVB simulation or inference datatypes to EBRAINS Drive in H5 or NPZ format."""
+
     data_to_store: InCompArg[any]
     collab_name: InCompArg[str]
     folder_path: InArg[str]
@@ -210,6 +212,8 @@ class StoreResultsToDrive(ComponentWithWidget):
 
 @xai_component(color='rgb(153,0,102)')
 class StoreResultsToBucket(ComponentWithWidget):
+    """Store TVB simulation or inference datatypes to an EBRAINS Data Bucket in H5 or NPZ format."""
+
     data_to_store: InCompArg[any]
     bucket_name: InCompArg[str]
     folder_path: InArg[str]

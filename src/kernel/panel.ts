@@ -101,14 +101,16 @@ export class OutputPanel extends StackedPanel {
     execute(code: string, xircuitLogger: Log): void {
         SimplifiedOutputArea.execute(code, this._outputarea, this._sessionContext)
             .then((msg: KernelMessage.IExecuteReplyMsg) => {
-                if (this._outputarea.model.toJSON().length > 0) {
-                    for (let index = 0; index < this._outputarea.model.toJSON().length; index++) {
-                        let is_error = this._outputarea.model.toJSON()[index].output_type == "error";
+                const outputs = this._outputarea.model.toJSON();
+                if (outputs.length > 0) {
+                    for (let index = 0; index < outputs.length; index++) {
+                        const output = outputs[index];
+                        const is_error = output.output_type == "error";
 
                         if (is_error) {
-                            let ename = this._outputarea.model.toJSON()[index]["ename"] as string;
-                            let evalue = this._outputarea.model.toJSON()[index]["evalue"] as string;
-                            let traceback = this._outputarea.model.toJSON()[index]["traceback"] as string[];
+                            const ename = output["ename"] as string;
+                            const evalue = output["evalue"] as string;
+                            const traceback = output["traceback"] as string[];
 
                             if (evalue.includes("File") && evalue.includes("not found")) {
                                 alert(ename + ": " + evalue + " Please compile first!");
@@ -117,17 +119,22 @@ export class OutputPanel extends StackedPanel {
                                 return;
                             }
 
-                            for (let data of traceback) {
+                            for (const data of traceback) {
                                 xircuitLogger.error(data);
                             }
 
                             return;
                         }
 
-                        let text = this._outputarea.model.toJSON()[index]["text"] as string;
-                        for (let text_index = 0; text_index < text.split("\n").length; text_index++) {
-                            if (text.split("\n")[text_index].trim() != "") {
-                                xircuitLogger.info(text.split("\n")[text_index]);
+                        const rawText = output ? output["text"] : undefined;
+                        const text = typeof rawText === "string"
+                            ? rawText
+                            : Array.isArray(rawText)
+                                ? rawText.map(String).join("")
+                                : "";
+                        for (const line of text.split("\n")) {
+                            if (line.trim() !== "") {
+                                xircuitLogger.info(line);
                             }
                         }
                     }
