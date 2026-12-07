@@ -108,9 +108,11 @@ export class OutputPanel extends StackedPanel {
                         const is_error = output.output_type == "error";
 
                         if (is_error) {
-                            const ename = output["ename"] as string;
-                            const evalue = output["evalue"] as string;
-                            const traceback = output["traceback"] as string[];
+                            const ename = String(output["ename"] ?? "");
+                            const evalue = String(output["evalue"] ?? "");
+                            const traceback = Array.isArray(output["traceback"])
+                                ? output["traceback"].map(String)
+                                : [];
 
                             if (evalue.includes("File") && evalue.includes("not found")) {
                                 alert(ename + ": " + evalue + " Please compile first!");

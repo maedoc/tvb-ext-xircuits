@@ -948,3 +948,28 @@ def test_sbi_audit_regressions(tmp_path, caplog):
         fp_str_w.roi_indices.value = [0, 2]
         fp_str_w.execute(None)
         np.testing.assert_allclose(fp_str_w.feature_pipeline.value.sc_tril, [0.9])
+
+    # 5. TrainPosteriorCDE AttnMAF bank-mode falls back cleanly on flattened 2D banks without token_shape
+    x1_2d = x1.reshape(16, -1)
+    flat_bank = SimulationBank(
+        theta=th1,
+        features=x1_2d,
+        param_names=["a"],
+        feature_config={"features": ["mean", "std"]},
+    )
+    tr_a_2d = TrainPosteriorCDE()
+    tr_a_2d.prior.value = prior1
+    tr_a_2d.simulation_bank.value = flat_bank
+    tr_a_2d.estimator.value = "AttnMAF"
+    tr_a_2d.hidden_dims.value = [8]
+    tr_a_2d.n_transforms.value = 1
+    tr_a_2d.estimator_kwargs.value = {"d_model": 8, "n_heads": 2, "enc_blocks": 1}
+    tr_a_2d.epochs.value = 2
+    tr_a_2d.batch_size.value = 8
+    tr_a_2d.patience.value = 0
+    tr_a_2d.execute(None)
+    assert tr_a_2d.posterior.value is not None
+    assert tr_a_2d.posterior.value.estimator_kind == "AttnMAF"
+    assert tr_a_2d.posterior.value.training_metadata["n_valid"] == 16
+    from tvb.inference.npe import NPE as _NPE
+    assert _NPE.from_datatype(tr_a_2d.posterior.value).sample(x1_2d[0], n_samples=4, seed=0).shape == (4, 1)

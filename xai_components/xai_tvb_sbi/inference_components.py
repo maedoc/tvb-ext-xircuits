@@ -23,6 +23,7 @@ from tvb.inference.npe import (
     NPE,
     _normalize_estimator_kind,
     infer_posterior,
+    resolve_attn_token_shape_kwargs,
     sample_prior_predictive,
     sbi_train_online,
 )
@@ -563,10 +564,7 @@ class TrainPosteriorCDE(ComponentWithViewer):
             fcfg = dict(bank.feature_config or {})
             if not fcfg and self.feature_pipeline.value is not None:
                 fcfg = self.feature_pipeline.value.to_dict()
-            tok_shape = fcfg.get("token_shape")
-            if tok_shape and len(tok_shape) == 2 and est_kind == "AttnMAF":
-                est_kw.setdefault("seq_len", int(tok_shape[0]))
-                est_kw.setdefault("token_dim", int(tok_shape[1]))
+            resolve_attn_token_shape_kwargs(est_kind, fcfg, feat_arr, est_kw)
 
             npe = NPE(
                 estimator=est_kind,
