@@ -1,0 +1,47 @@
+package:
+  name: tvb-xircuits-components
+  version: "3.0.2"
+
+source:
+  path: ../../../xai_components
+
+build:
+  number: 0
+  noarch: python
+  script: |
+    python - <<'PY'
+    import os, shutil, sysconfig
+    dst = os.path.join(sysconfig.get_path("purelib"), "xai_components")
+    os.makedirs(dst, exist_ok=True)
+    for name in os.listdir("."):
+        if name == "__pycache__" or name.startswith("."):
+            continue
+        if name == "xai_storage" or name.startswith("xai_vbi_"):
+            continue
+        p = os.path.join(".", name)
+        if os.path.isdir(p):
+            if not os.listdir(p):
+                continue
+            def _ignore(d, files):
+                ign = [f for f in files if f == "__pycache__" or f.endswith(".pyc")]
+                if os.path.basename(d) == "xai_connectivity" and "siibra_connectivity.py" in files:
+                    ign.append("siibra_connectivity.py")
+                return ign
+            shutil.copytree(p, os.path.join(dst, name), ignore=_ignore, dirs_exist_ok=True)
+        else:
+            if not name.endswith(".pyc"):
+                shutil.copy2(p, os.path.join(dst, name))
+    PY
+
+requirements:
+  host:
+    - python
+  run:
+    - python
+    - asgiref
+    - dill
+    - numpy
+
+about:
+  license: Apache-2.0
+  summary: Slim Xircuits component runtime package (xai_components without HPC/storage/VBI deps) for JupyterLite

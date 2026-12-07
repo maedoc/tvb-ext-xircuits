@@ -26,6 +26,7 @@ import { manualReload } from '../tray_library/Component';
 import { BaseComponentLibrary } from '../tray_library/BaseComponentLib';
 import { commandIDs } from "./CommandIDs";
 import {requestAPI} from "../server/handler";
+import { isLiteMode, resolveLiteKernelName } from "../lite/mode";
 
 /**
  * Add the commands for node actions.
@@ -106,12 +107,16 @@ export function addNodeActionCommands(
 			});
 
             // Open node's file name
+            await app.serviceManager.kernelspecs.ready;
+            const kernelName = isLiteMode()
+                ? resolveLiteKernelName(app.serviceManager.kernelspecs.specs)
+                : 'python3';
             await app.commands.execute(
                 commandIDs.openDocManager,
                 {
                     path: response['widget'],
                     factory: 'Notebook',
-                    kernel: { name: 'python3' },
+                    kernel: { name: kernelName },
                     options: { mode: 'split-right' }
                 });
         }
@@ -151,6 +156,18 @@ export function addNodeActionCommands(
                 nodePath = response['homeDirectory']
             } catch (error){
                  console.log(`Error retrieving node's path. Error: ${response['error_msg']}`);
+            }
+            if (isLiteMode()) {
+                try {
+                    await app.serviceManager.contents.get(nodePath, { content: false });
+                } catch {
+                    await showDialog({
+                        title: 'Component Script Bundled in WASM Runtime',
+                        body: `Source file "${nodePath}" is bundled inside the Python WASM environment and is not editable in browser-only JupyterLite mode.`,
+                        buttons: [Dialog.okButton({ label: 'OK' })]
+                    });
+                    return;
+                }
             }
             // Open node's file name
             const newWidget = await app.commands.execute(commandIDs.openDocManager, { path: nodePath });

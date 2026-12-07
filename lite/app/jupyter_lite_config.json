@@ -1,0 +1,14 @@
+{
+  "LiteBuildConfig": {
+    "contents": ["files"],
+    "ignore_contents": ["_output", "\\.ipynb_checkpoints"],
+    "output_dir": "_output"
+  },
+  "FederatedExtensionAddon": {
+    "extra_labextensions_path": ["../_build/labextensions"]
+  },
+  "XeusAddon": {
+    "environment_file": ["environment.yml"],
+    "mount_jupyterlite_content": false
+  }
+}

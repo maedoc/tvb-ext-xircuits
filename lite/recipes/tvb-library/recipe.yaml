@@ -1,0 +1,38 @@
+package:
+  name: tvb-library
+  version: "3.0.0a1"
+
+source:
+  path: /Users/mw/src/tvb-sbi/tvb_library
+
+build:
+  number: 1
+
+requirements:
+  build:
+    - emscripten_emscripten-wasm32 ==4.0.9
+    - python >=3.13,<3.14
+    - cmake
+    - ninja
+  host:
+    - python >=3.13,<3.14
+    - emscripten-abi ==4.0.9
+    - nanobind >=2.0
+  run:
+    - python >=3.13,<3.14
+    - emscripten-abi ==4.0.9
+    - numpy
+    - scipy
+    - matplotlib-base
+    - networkx
+    - six
+    - mako
+    - deprecated
+    - docutils
+    - autopep8
+    - ipywidgets
+
+about:
+  homepage: https://www.thevirtualbrain.org
+  license: GPL-3.0-or-later
+  summary: TheVirtualBrain scientific library with C++17 WASM SIMD backend (_cpp) for JupyterLite

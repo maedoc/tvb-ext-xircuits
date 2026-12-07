@@ -25,6 +25,7 @@ import { ToolbarButton } from '@jupyterlab/apputils';
 import { LoggerCommandIDs } from './log/LogPlugin';
 import { ServiceManager } from '@jupyterlab/services';
 import { RunSwitcher } from './components/runner/RunSwitcher';
+import { isLiteMode } from './lite/mode';
 import {
   lockIcon,
   compileIcon,
@@ -161,7 +162,9 @@ export class XircuitsFactory extends ABCWidgetFactory<DocumentWidget> {
     widget.toolbar.insertItem(12, 'xircuits-add-compile', compileButton);
     widget.toolbar.insertItem(13, 'xircuits-add-run', compileAndRunButton);
     widget.toolbar.insertItem(14, 'xircuits-run-type', new RunSwitcher(this));
-    widget.toolbar.insertItem(15, 'xircuits-add-monitor', monitoringButton);
+    if (!isLiteMode()) {
+      widget.toolbar.insertItem(15, 'xircuits-add-monitor', monitoringButton);
+    }
     return widget;
   }
 }

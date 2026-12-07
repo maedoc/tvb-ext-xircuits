@@ -1,0 +1,59 @@
+package:
+  name: tvb-numba-shim
+  version: "0.1.0"
+
+build:
+  number: 0
+  noarch: python
+  script: |
+    SITE_DIR="$(python -c 'import sysconfig; print(sysconfig.get_path("purelib"))')"
+    mkdir -p "$SITE_DIR/numba"
+    cat > "$SITE_DIR/numba/__init__.py" <<'EOF'
+    """Temporary no-op numba decorator shim for pre-tvb-kh tvb-library in WASM.
+
+    Mirrors tvb/simulator/backend/cpp/dfungen.py:_install_build_shims so
+    models with top-level `from numba import guvectorize, float64, njit, jit`
+    can be imported in xeus-python without LLVM. Remove once tvb-kh lands.
+    """
+
+
+    class _NumbaType:
+        def __init__(self, name):
+            self._name = name
+
+        def __getitem__(self, _key):
+            return self
+
+        def __call__(self, *args, **kwargs):
+            return args[0] if args else None
+
+        def __repr__(self):
+            return f"<numba-shim {self._name}>"
+
+
+    def _noop_decorator(*args, **kwargs):
+        if len(args) == 1 and callable(args[0]) and not kwargs:
+            return args[0]
+
+        def _wrap(fn):
+            return fn
+
+        return _wrap
+
+
+    for _tname in ("float64", "float32", "int64", "int32", "complex128", "complex64", "boolean"):
+        globals()[_tname] = _NumbaType(_tname)
+
+    for _dname in ("guvectorize", "njit", "jit", "vectorize"):
+        globals()[_dname] = _noop_decorator
+    EOF
+
+requirements:
+  host:
+    - python
+  run:
+    - python
+
+about:
+  license: BSD-3-Clause
+  summary: Temporary no-op numba decorator shim for pre-tvb-kh tvb-library in JupyterLite WASM

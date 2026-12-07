@@ -2,6 +2,7 @@ import { ReactWidget, UseSignal } from '@jupyterlab/apputils';
 import { HTMLSelect } from '@jupyterlab/ui-components';
 import React from 'react';
 import { XircuitsFactory } from '../../XircuitsFactory';
+import { isLiteMode } from '../../lite/mode';
 
 /**
  * A toolbar widget that switches output types.
@@ -27,6 +28,7 @@ export class RunSwitcher extends ReactWidget {
 
     render() {
         let value;
+        const lite = isLiteMode();
         return (
             <UseSignal signal={this._output.runTypeXircuitSignal}>
                 {(_, args) => {
@@ -35,15 +37,15 @@ export class RunSwitcher extends ReactWidget {
                         return (
                             <HTMLSelect
                                 onChange={this.handleChange}
-                                value={runType}
+                                value={lite ? 'run' : runType}
                                 aria-label={'Run type'}
                                 title={'Select the run type'}
                                 style={{ whiteSpace: 'nowrap', minWidth: '120px' }}
                             >
                                 <option value="run" >Local Run</option>
                                 {/*<option value="run-dont-compile">Local Run w/o Compile</option>*/}
-                                <option value="remote-run">Remote Run</option>
-                                <option value="terminal-run">Terminal Run</option>
+                                {!lite && <option value="remote-run">Remote Run</option>}
+                                {!lite && <option value="terminal-run">Terminal Run</option>}
                             </HTMLSelect>
                         );
                     }
@@ -51,15 +53,15 @@ export class RunSwitcher extends ReactWidget {
                     return (
                         <HTMLSelect
                             onChange={this.handleChange}
-                            value={value}
+                            value={lite ? 'run' : value}
                             aria-label={'Run type'}
                             title={'Select the run type'}
                             style={{ whiteSpace: 'nowrap', minWidth: '120px' }}
                         >
                             <option value="run" >Local Run</option>
                             {/*<option value="run-dont-compile">Run w/o Compile</option>*/}
-                            <option value="remote-run">Remote Run</option>
-                            <option value="terminal-run">Terminal Run</option>
+                            {!lite && <option value="remote-run">Remote Run</option>}
+                            {!lite && <option value="terminal-run">Terminal Run</option>}
                         </HTMLSelect>
                     );
                 }}

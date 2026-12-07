@@ -157,3 +157,8 @@ examples/*.py
 tvbextxircuits/_version.py
 
 tests/*/
+lite/_build/
+lite/smoke/_output/
+lite/app/_output/
+lite/app/files/
+.jupyterlite.doit.db*

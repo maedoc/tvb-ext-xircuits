@@ -16,6 +16,7 @@ import { StackedPanel } from '@lumino/widgets';
 import { Log } from '../log/LogPlugin';
 import { xircuitsIcon } from '../ui-components/icons';
 import { XircuitsFactory } from '../XircuitsFactory';
+import { isLiteMode, resolveLiteKernelName } from '../lite/mode';
 
 /**
  * The class name added to the output panel.
@@ -53,10 +54,15 @@ export class OutputPanel extends StackedPanel {
         this.title.closable = true;
         this.title.icon = xircuitsIcon;
 
+        const lite = isLiteMode();
+        const defaultKernel = lite ? resolveLiteKernelName(manager.kernelspecs.specs) : undefined;
         this._sessionContext = new SessionContext({
             sessionManager: manager.sessions,
             specsManager: manager.kernelspecs,
             name: 'Xircuit Output Process',
+            kernelPreference: lite
+                ? { name: defaultKernel, autoStartDefault: true, canStart: true, shouldStart: true }
+                : undefined,
         });
 
         this._outputareamodel = new OutputAreaModel();
@@ -73,7 +79,14 @@ export class OutputPanel extends StackedPanel {
             .initialize()
             .then(async (value) => {
                 if (value) {
-                    await this._sessionContextDialogs.selectKernel(this._sessionContext);
+                    if (lite) {
+                        await manager.kernelspecs.ready;
+                        const targetKernel = resolveLiteKernelName(manager.kernelspecs.specs);
+                        await this._sessionContext.changeKernel({ name: targetKernel });
+                    }
+                    if (this._sessionContext.hasNoKernel) {
+                        await this._sessionContextDialogs.selectKernel(this._sessionContext);
+                    }
                     // Dispose panel when no kernel selected
                     if (this._sessionContext.hasNoKernel) {
                         super.dispose();

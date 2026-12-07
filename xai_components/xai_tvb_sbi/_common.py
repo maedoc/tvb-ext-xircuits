@@ -86,9 +86,13 @@ def resolve_sbi_output_dir(output_dir, ctx=None):
                 os.makedirs(path, exist_ok=True)
                 return path
             if stem != "":
-                from tvbextxircuits.utils import get_base_dir_web
+                try:
+                    from tvbextxircuits.utils import get_base_dir_web
+                    base_dir_web = get_base_dir_web()
+                except Exception:
+                    base_dir_web = "/drive" if os.path.isdir("/drive") else os.getcwd()
 
-                base_root = os.path.join(get_base_dir_web(), "output")
+                base_root = os.path.join(base_dir_web, "output")
                 path = os.path.abspath(os.path.join(base_root, f"output_{stem}"))
                 os.makedirs(path, exist_ok=True)
                 return path

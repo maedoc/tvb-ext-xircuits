@@ -1,0 +1,23 @@
+name: xircuits-lite-smoke
+channels:
+  - file:///Users/mw/.gemini/antigravity/worktrees/tvb-ext-xircuits/setup_xircuitslite_env/lite/_build/wasm-channel
+  - https://prefix.dev/emscripten-forge-4x
+  - https://prefix.dev/conda-forge
+dependencies:
+  - python=3.13.*
+  - xeus-python
+  - numpy
+  - scipy
+  - matplotlib-base
+  - networkx
+  - nbformat
+  - six
+  - asgiref
+  - mako
+  - deprecated
+  - docutils
+  - autopep8
+  - ipywidgets
+  - tvb-library
+  - tvb-data-lite
+  - tvb-numba-shim

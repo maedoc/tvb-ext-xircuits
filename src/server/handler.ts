@@ -2,8 +2,11 @@ import { URLExt } from '@jupyterlab/coreutils';
 
 import { ServerConnection } from '@jupyterlab/services';
 
+import { handleLiteRequest } from '../lite/liteTransport';
+import { isLiteMode } from '../lite/mode';
+
 /**
- * Call the API extension
+ * Call the API extension (or client-side Lite adapter when running in JupyterLite)
  *
  * @param endPoint API REST end point for the extension
  * @param init Initial values for the request
@@ -13,6 +16,10 @@ export async function requestAPI<T>(
   endPoint = '',
   init: RequestInit = {}
 ): Promise<T> {
+  if (isLiteMode()) {
+    return handleLiteRequest<T>(endPoint, init);
+  }
+
   // Make request to Jupyter API
   const settings = ServerConnection.makeSettings();
   const requestUrl = URLExt.join(
@@ -22,7 +29,7 @@ export async function requestAPI<T>(
   );
 
   let response: Response;
-  
+
   try {
     response = await ServerConnection.makeRequest(requestUrl, init, settings);
   } catch (error) {

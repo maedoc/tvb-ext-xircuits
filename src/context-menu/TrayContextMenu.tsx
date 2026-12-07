@@ -8,6 +8,7 @@ import { commandIDs } from "../commands/CommandIDs";
 import { downloadIcon, linkIcon, folderIcon, textEditorIcon, kernelIcon } from "@jupyterlab/ui-components";
 import { Notification } from '@jupyterlab/apputils';
 import { normalizeLibraryName } from '../tray_library/ComponentLibraryConfig';
+import { isLiteMode } from '../lite/mode';
 
 export async function handleInstall(
     app,
@@ -193,7 +194,9 @@ const TrayContextMenu: React.FC<TrayContextMenuProps> = ({ app, x, y, visible, l
           <ul className="lm-Menu-content" role="menu">
             {status === 'remote' ? (
                 <>
-                    <Option icon={downloadIcon.react} label={`Install ${libraryName}`} onClick={() => handleInstall(app, libraryName, refreshTrigger)} />
+                    {!isLiteMode() && (
+                      <Option icon={downloadIcon.react} label={`Install ${libraryName}`} onClick={() => handleInstall(app, libraryName, refreshTrigger)} />
+                    )}
                     {validOptions.showPageInNewTab && (
                       <Option icon={linkIcon.react} label="Open Repository" onClick={() => handleShowPageInNewTab(libraryName)} />
                     )}

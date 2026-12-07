@@ -1,0 +1,24 @@
+package:
+  name: tvb-data-lite
+  version: "1.0.0"
+
+source:
+  path: ../../_build/tvb-data-lite-src
+
+build:
+  number: 0
+  noarch: python
+  script: |
+    SITE_DIR="$(python -c 'import sysconfig; print(sysconfig.get_path("purelib"))')"
+    mkdir -p "$SITE_DIR"
+    cp -R tvb_data "$SITE_DIR/"
+
+requirements:
+  host:
+    - python
+  run:
+    - python
+
+about:
+  license: GPL-3.0-or-later
+  summary: Minimal connectivity subset of tvb-data for JupyterLite

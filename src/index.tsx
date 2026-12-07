@@ -8,7 +8,8 @@ import { IFileBrowserFactory } from '@jupyterlab/filebrowser';
 import {
   WidgetTracker,
   ReactWidget,
-  IWidgetTracker
+  IWidgetTracker,
+  Notification
 } from '@jupyterlab/apputils';
 import { ILauncher } from '@jupyterlab/launcher';
 import { XircuitsFactory } from './XircuitsFactory';
@@ -35,6 +36,8 @@ import { IEditorTracker } from '@jupyterlab/fileeditor';
 import { IMainMenu } from '@jupyterlab/mainmenu';
 import { ISettingRegistry } from '@jupyterlab/settingregistry';
 import { handleInstall } from './context-menu/TrayContextMenu';
+import { initLiteTransport } from './lite/liteTransport';
+import { isLiteMode } from './lite/mode';
 
 const FACTORY = 'Xircuits editor';
 
@@ -81,6 +84,7 @@ const xircuits: JupyterFrontEndPlugin<void> = {
   ) => {
 
     console.log('Xircuits is activated!');
+    initLiteTransport(app);
 
     // define MathJax configuration before loading the script
     if (!(window as any).MathJax) {
@@ -379,6 +383,13 @@ const xircuits: JupyterFrontEndPlugin<void> = {
     app.commands.addCommand(commandIDs.executeToTerminal, {
       label: 'Run in Terminal',
       execute: async args => {
+        if (isLiteMode()) {
+          Notification.warning(
+            'Terminal execution is disabled in JupyterLite mode; use Local Run.',
+            { autoClose: 4000 }
+          );
+          return;
+        }
         const command = args['command']; // Can be a string or an array
 
         const terminalWidget = await app.commands.execute('terminal:create-new');
@@ -475,6 +486,9 @@ const xircuits: JupyterFrontEndPlugin<void> = {
       label: 'Run Xircuits',
       icon: xircuitsIcon,
       isVisible: () => {
+        if (isLiteMode()) {
+          return false;
+        }
         return [...browserFactory.tracker.currentWidget.selectedItems()]
           .filter(item => item.type === 'file' && item.path.endsWith('.xircuits'))
           .length > 0;
