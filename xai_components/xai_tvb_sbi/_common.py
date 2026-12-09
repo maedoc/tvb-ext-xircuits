@@ -6,34 +6,55 @@
 #
 
 import os
-import re
 
 import numpy as np
 
-from xai_components.utils import chain_list, maybe_parse_literal, parse_array_literal
+from xai_components.utils import (
+    chain_list,
+    maybe_parse_literal,
+    normalize_xircuits_stem,
+    parse_array_literal,
+    strip_literal_quotes,
+)
 
 
-def strip_literal_quotes(value):
-    """Strip matching surrounding single or double quotes from a string value."""
+def _contains_bool(obj):
+    """Return True if ``obj`` is or contains any Python/NumPy boolean value."""
+    if isinstance(obj, (bool, np.bool_)):
+        return True
+    if isinstance(obj, np.ndarray):
+        return obj.dtype == np.bool_ or (
+            obj.dtype == object and any(_contains_bool(el) for el in obj.flat)
+        )
+    if isinstance(obj, (list, tuple)):
+        return any(_contains_bool(el) for el in obj)
+    return False
+
+
+def parse_optional_literal(value):
+    """Return None for None/empty/'None' strings, otherwise parse Python/NumPy literals."""
     if value is None:
-        return ""
-    text = str(value).strip()
-    if len(text) >= 2 and text[0] == text[-1] and text[0] in ("'", '"'):
-        return text[1:-1].strip()
-    return text
+        return None
+    if isinstance(value, str) and strip_literal_quotes(value) in ("", "None"):
+        return None
+    return maybe_parse_literal(value)
 
 
-def normalize_xircuits_stem(xircuits_filename):
-    """Return normalized workflow stem with directories, ``.xircuits``, and non-word chars sanitized."""
-    cleaned = strip_literal_quotes(xircuits_filename)
-    if not cleaned:
-        return ""
-    base = os.path.basename(cleaned)
-    if base.endswith(".xircuits"):
-        base = base[:-len(".xircuits")]
-    if not base:
-        return ""
-    return re.sub(r"\W", "_", base)
+def parse_optional_bool(value, default=False):
+    """Parse optional boolean values including stringified literals safely."""
+    if value is None:
+        return bool(default)
+    if isinstance(value, str):
+        text = strip_literal_quotes(value)
+        if text in ("", "None"):
+            return bool(default)
+        low = text.lower()
+        if low in ("true", "1", "yes", "on"):
+            return True
+        if low in ("false", "0", "no", "off"):
+            return False
+        raise ValueError(f"Cannot parse boolean value from {value!r}.")
+    return bool(value)
 
 
 def parse_optional_array(value, dtype=np.float64):
@@ -45,6 +66,9 @@ def parse_optional_array(value, dtype=np.float64):
     parsed = maybe_parse_literal(value)
     if parsed is None:
         return None
+    target_dtype = np.dtype(dtype) if dtype is not None else None
+    if target_dtype is not None and target_dtype != np.bool_ and _contains_bool(parsed):
+        raise ValueError("Boolean values cannot be converted to a numeric array.")
     return np.asarray(parsed, dtype=dtype)
 
 
@@ -53,11 +77,18 @@ def parse_optional_str_or_list(value):
     if value is None:
         return None
     if isinstance(value, str):
+        if strip_literal_quotes(value) in ("", "None"):
+            return None
         text = value.strip()
-        if text.startswith(("[", "(")):
-            return list(parse_array_literal(text))
+        if text.startswith(("[", "(", "np.", "numpy.")):
+            parsed = parse_array_literal(text)
+            if isinstance(parsed, np.ndarray):
+                return [parsed.item()] if parsed.ndim == 0 else list(parsed)
+            return list(parsed) if isinstance(parsed, (list, tuple)) else [parsed]
         return text
-    if isinstance(value, (list, tuple, np.ndarray)):
+    if isinstance(value, np.ndarray):
+        return [value.item()] if value.ndim == 0 else list(value)
+    if isinstance(value, (list, tuple)):
         return list(value)
     return value
 
@@ -81,11 +112,11 @@ def resolve_sbi_output_dir(output_dir, ctx=None):
         if args is not None:
             is_hpc_launch = bool(getattr(args, "is_hpc_launch", False))
             stem = normalize_xircuits_stem(getattr(args, "xircuits_filename", "") or "")
-            if is_hpc_launch:
-                path = os.path.abspath(f"output_hpc_{stem}")
-                os.makedirs(path, exist_ok=True)
-                return path
             if stem != "":
+                if is_hpc_launch:
+                    path = os.path.abspath(f"output_hpc_{stem}")
+                    os.makedirs(path, exist_ok=True)
+                    return path
                 from tvbextxircuits.utils import get_base_dir_web
 
                 base_root = os.path.join(get_base_dir_web(), "output")

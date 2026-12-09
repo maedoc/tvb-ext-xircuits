@@ -651,7 +651,7 @@ export const BodyWidget: FC<BodyWidgetProps> = ({
 
 	const runInProgressRef = useRef<boolean>(false);
 
-	const saveAndCompileAndRun = async () => {
+	const saveAndCompileAndRun = async (): Promise<boolean> => {
 		//This is to avoid running xircuits while in dirty state
 		if (contextRef.current.model.dirty) {
 			const dialogResult = await showDialog({
@@ -668,7 +668,7 @@ export const BodyWidget: FC<BodyWidgetProps> = ({
 				await handleSaveClick();
 			} else {
 				// Don't proceed if cancel button pressed
-				return;
+				return false;
 			}
 		}
 
@@ -678,11 +678,11 @@ export const BodyWidget: FC<BodyWidgetProps> = ({
 
 		if (!allNodesConnected) {
 			Notification.error("Please connect all the nodes before running.", { autoClose: 3000 });
-			return;
+			return false;
 		}
 		if (!allCompulsoryNodesConnected) {
 			Notification.error("Please connect all [★]COMPULSORY InPorts.", { autoClose: 3000 });
-			return;
+			return false;
 		}
 
 		// Only compile when 'Run' is chosen
@@ -690,7 +690,7 @@ export const BodyWidget: FC<BodyWidgetProps> = ({
 			const compiledOk = await commands.execute(commandIDs.compileFile, { componentList });
 			if (!compiledOk) {
 				Notification.error("Failed to generate compiled code. Please check console logs for more details.", { autoClose: 5000 });
-				return;
+				return false;
 			}
 			setCompiled(true);
 		}
@@ -707,29 +707,35 @@ export const BodyWidget: FC<BodyWidgetProps> = ({
 			result = await handleLocalRunDialog();
 			if (result.status === 'ok') {
 				code += `%run "${model_path}" ${result.args}`;
-				commands.execute(commandIDs.executeToOutputPanel, { code });
+				await commands.execute(commandIDs.executeToOutputPanel, { code });
+				return true;
 			}
 			else if (result.status === 'cancelled') {
 				console.log("Run operation cancelled by user.");
 			}
+			return false;
 		}
 
 		else if (runType == 'remote-run') {
 			result = await handleRemoteRunDialog();
 			if (result.status === 'ok') {
 				code += buildRemoteRunCommand(model_path, result.args);
-				commands.execute(commandIDs.executeToOutputPanel, { code });
+				await commands.execute(commandIDs.executeToOutputPanel, { code });
+				return true;
 			}
+			return false;
 		}
 
 		else if (runType === 'terminal-run') {
-			commands.execute(commandIDs.executeToTerminal, {
+			await commands.execute(commandIDs.executeToTerminal, {
 				command: `tvbextxircuits run ${workflow_path}`
 			});
+			return true;
 		}
 
 		else {
 			console.log("Unknown runType or user cancelled.");
+			return false;
 		}
 	}
 
@@ -743,16 +749,25 @@ export const BodyWidget: FC<BodyWidgetProps> = ({
 			return;
 		}
 		runInProgressRef.current = true;
-		if (document.activeElement instanceof HTMLElement) {
-			document.activeElement.blur();
+		const prevFocused = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+		if (prevFocused) {
+			prevFocused.blur();
 		}
+		let runLaunched = false;
 		try {
-			if(runType == 'remote-run'){
+			if (runType == 'remote-run') {
 				await getRemoteRunTypeFromConfig();
 			}
-			await saveAndCompileAndRun();
+			runLaunched = await saveAndCompileAndRun();
 		} finally {
 			runInProgressRef.current = false;
+			if (
+				!runLaunched &&
+				prevFocused?.isConnected &&
+				!prevFocused.closest('.jp-Dialog')
+			) {
+				prevFocused.focus();
+			}
 		}
 	}
 

@@ -11,7 +11,7 @@
         "dt": "Optional explicit time step dt (ms) for delay discretization.",
         "cfun": "Coupling function instance (TVB classic or Mosaic coupling; optional).",
         "previous_projections": "Optional upstream list of projections to append to without mutating the caller list.",
-        "intraProjection": "Output configured Mosaic IntraProjection instance.",
+        "intraProjection": "Output Mosaic IntraProjection instance.",
         "projections_list": "Output list extending previous_projections with the new IntraProjection."
     }
 }

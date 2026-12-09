@@ -5,13 +5,17 @@
 # (c) 2022-2026, TVB Widgets Team
 #
 
+import copy
 from typing import Union
 
 from tvb.datatypes.connectivity import Connectivity
 from tvb.simulator.mosaic import BaseProjection, NetworkSet, Subnetwork
 
 from xai_components.base import Component, InArg, InCompArg, OutArg, xai_component
+from xai_components.logger.builder import get_logger
 from xai_components.utils import print_component_summary
+
+LOGGER = get_logger(__name__)
 
 
 def _flatten_sweep_params(avail_dict):
@@ -58,6 +62,10 @@ class MosaicNetworkSet(Component):
             raise ValueError("MosaicNetworkSet requires 'subnets'.")
         if isinstance(raw_subnets, (Subnetwork, dict)):
             subnets_list = [raw_subnets]
+        elif isinstance(raw_subnets, (str, bytes)):
+            raise TypeError(
+                f"MosaicNetworkSet 'subnets' must be a Subnetwork or sequence of Subnetworks, got {type(raw_subnets).__name__}."
+            )
         else:
             subnets_list = list(raw_subnets)
         if not subnets_list:
@@ -67,35 +75,76 @@ class MosaicNetworkSet(Component):
         connectivity = self.connectivity.value
 
         if connectivity is not None:
+            if (
+                getattr(connectivity, "number_of_regions", None) in (None, 0)
+                and hasattr(connectivity, "configure")
+            ):
+                connectivity.configure()
             projs_arg = (
                 [raw_projs]
                 if isinstance(raw_projs, BaseProjection)
                 else (list(raw_projs) if isinstance(raw_projs, (list, tuple)) else raw_projs)
             )
+            subnets_copy, projs_copy = copy.deepcopy((subnets_list, projs_arg))
             conduction_speed = (
                 float(self.conduction_speed.value)
                 if self.conduction_speed.value is not None
                 else None
             )
+            intra_coupling = (
+                copy.deepcopy(self.intra_coupling.value)
+                if self.intra_coupling.value is not None
+                else None
+            )
+            inter_coupling = (
+                copy.deepcopy(self.inter_coupling.value)
+                if self.inter_coupling.value is not None
+                else None
+            )
             net = NetworkSet.from_connectivity(
                 connectivity=connectivity,
-                subnetworks=subnets_list,
-                projections=projs_arg,
+                subnetworks=subnets_copy,
+                projections=projs_copy,
                 conduction_speed=conduction_speed,
-                intra_coupling=self.intra_coupling.value,
-                inter_coupling=self.inter_coupling.value,
+                intra_coupling=intra_coupling,
+                inter_coupling=inter_coupling,
             )
         else:
+            for sn in subnets_list:
+                if not isinstance(sn, Subnetwork):
+                    raise TypeError(
+                        f"MosaicNetworkSet without 'connectivity' requires Subnetwork instances, got {type(sn).__name__}."
+                    )
             if raw_projs is None:
                 projs_list = []
             elif isinstance(raw_projs, BaseProjection):
                 projs_list = [raw_projs]
+            elif isinstance(raw_projs, (dict, str, bytes)):
+                raise TypeError(
+                    f"MosaicNetworkSet 'projections' must be a BaseProjection or sequence of projections, got {type(raw_projs).__name__}."
+                )
             else:
                 projs_list = list(raw_projs)
 
-            for sn in subnets_list:
+            ignored_opts = [
+                opt_name
+                for opt_name, opt_val in (
+                    ("conduction_speed", self.conduction_speed.value),
+                    ("intra_coupling", self.intra_coupling.value),
+                    ("inter_coupling", self.inter_coupling.value),
+                )
+                if opt_val is not None
+            ]
+            if ignored_opts:
+                LOGGER.warning(
+                    "MosaicNetworkSet: %s ignored when 'connectivity' is not provided.",
+                    ", ".join(ignored_opts),
+                )
+
+            subnets_copy, projs_copy = copy.deepcopy((subnets_list, projs_list))
+            for sn in subnets_copy:
                 sn.configure()
-            net = NetworkSet(subnets=subnets_list, projections=projs_list)
+            net = NetworkSet(subnets=subnets_copy, projections=projs_copy)
             net.configure()
 
         self.network_set.value = net

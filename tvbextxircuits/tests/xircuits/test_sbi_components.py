@@ -973,3 +973,353 @@ def test_sbi_audit_regressions(tmp_path, caplog):
     assert tr_a_2d.posterior.value.training_metadata["n_valid"] == 16
     from tvb.inference.npe import NPE as _NPE
     assert _NPE.from_datatype(tr_a_2d.posterior.value).sample(x1_2d[0], n_samples=4, seed=0).shape == (4, 1)
+
+
+def test_sbi_hardening_helpers_priors_and_features(tmp_path):
+    from xai_components.xai_tvb_sbi._common import (
+        parse_optional_array,
+        parse_optional_bool,
+        parse_optional_literal,
+        parse_optional_str_or_list,
+    )
+    from xai_components.xai_tvb_sbi.features import _extract_sc_tril, _has_feature
+    from xai_components.xai_tvb_sbi.inference_components import _normalize_monitors
+
+    # 1. _common helpers: optional literal/bool, bool rejection, 0d ndarray, HPC empty stem
+    assert parse_optional_literal(None) is None
+    assert parse_optional_literal("") is None
+    assert parse_optional_literal("None") is None
+    assert parse_optional_literal("'None'") is None
+    assert parse_optional_literal("[1, 2]") == [1, 2]
+
+    assert parse_optional_bool(None, default=True) is True
+    assert parse_optional_bool("", default=True) is True
+    assert parse_optional_bool("None", default=False) is False
+    assert parse_optional_bool("false", default=True) is False
+    assert parse_optional_bool("0", default=True) is False
+    assert parse_optional_bool("yes", default=False) is True
+    with pytest.raises(ValueError):
+        parse_optional_bool("not_a_bool", default=False)
+
+    for bad_bool in (True, np.bool_(False), [True, False], [1.0, True], np.array([True, False])):
+        with pytest.raises(ValueError, match="Boolean"):
+            parse_optional_array(bad_bool, dtype=np.float64)
+    np.testing.assert_array_equal(
+        parse_optional_array([True, False], dtype=bool), np.array([True, False], dtype=bool)
+    )
+
+    assert parse_optional_str_or_list("") is None
+    assert parse_optional_str_or_list("None") is None
+    assert parse_optional_str_or_list(np.array("a")) == ["a"]
+    assert parse_optional_str_or_list("np.array([0, 2])") == [0, 2]
+
+    ctx_hpc_empty = {"args": Namespace(is_hpc_launch=True, xircuits_filename="")}
+    assert resolve_sbi_output_dir(None, ctx_hpc_empty) is None
+
+    # 2. _normalize_monitors handles None, "", "None", [] and validates Monitor items
+    assert _normalize_monitors(None) is None
+    assert _normalize_monitors("") is None
+    assert _normalize_monitors("None") is None
+    assert _normalize_monitors([]) is None
+    with pytest.raises(ValueError, match="Monitor"):
+        _normalize_monitors(["not_a_monitor"])
+    with pytest.raises(ValueError, match="Monitor"):
+        _normalize_monitors("TemporalAverage")
+
+    # 3. NormalPrior with low="" / "None" produces unbounded Normal cleanly; prior validations
+    for empty_bound in ("", "None"):
+        n_unb = NormalPrior()
+        n_unb.mu.value = 0.2
+        n_unb.sigma.value = 0.1
+        n_unb.low.value = empty_bound
+        n_unb.high.value = empty_bound
+        n_unb.execute(None)
+        assert isinstance(n_unb.prior.value, Normal)
+
+    n_half = NormalPrior()
+    n_half.mu.value = 0.2
+    n_half.sigma.value = 0.1
+    n_half.low.value = 0.0
+    n_half.high.value = "None"
+    with pytest.raises(ValueError, match="both 'low' and 'high'"):
+        n_half.execute(None)
+
+    u_bad_ord = UniformPrior()
+    u_bad_ord.low.value = 1.0
+    u_bad_ord.high.value = 0.5
+    with pytest.raises(ValueError, match="low < high"):
+        u_bad_ord.execute(None)
+
+    u_bad_2d = UniformPrior()
+    u_bad_2d.low.value = [[0.0, 0.1]]
+    u_bad_2d.high.value = [[1.0, 1.1]]
+    with pytest.raises(ValueError, match="1D"):
+        u_bad_2d.execute(None)
+
+    g_bad_neg = GammaPrior()
+    g_bad_neg.shape.value = -1.0
+    g_bad_neg.rate.value = 1.0
+    with pytest.raises(ValueError, match="strictly positive"):
+        g_bad_neg.execute(None)
+
+    ln_bad_sig = LogNormalPrior()
+    ln_bad_sig.mu.value = 0.0
+    ln_bad_sig.sigma.value = 0.0
+    with pytest.raises(ValueError, match="strictly positive"):
+        ln_bad_sig.execute(None)
+
+    # 4. ProductPriorConfig with bare transforms="identity" and ""/"None"
+    u0 = BoxUniform([0.0], [1.0], names=["a"])
+    u1 = BoxUniform([0.0], [1.0], names=["b"])
+    pp_id = ProductPriorConfig()
+    pp_id.priors.value = [u0, u1]
+    pp_id.transforms.value = "identity"
+    pp_id.execute(None)
+    assert pp_id.product_prior.value.transforms == ["identity", "identity"]
+
+    for empty_tr in ("", "None"):
+        pp_empty = ProductPriorConfig()
+        pp_empty.priors.value = [u0]
+        pp_empty.transforms.value = empty_tr
+        pp_empty.execute(None)
+        assert isinstance(pp_empty.product_prior.value, ProductPrior)
+
+    # 5. FeaturePipelineConfig with SpatialReduction.ROI_SUBSET & scalar roi_indices=0
+    assert _has_feature({"m0": {"mean", "fc_sc_corr"}}, "fc_sc_corr") is True
+    assert _has_feature({"m0": np.array(["mean", "fc_sc_corr"])}, "fc_sc_corr") is True
+
+    w3 = np.array([[0.0, 0.2, 0.9], [0.2, 0.0, 0.4], [0.9, 0.4, 0.0]], dtype=np.float64)
+    conn3 = Connectivity(
+        weights=w3,
+        tract_lengths=np.ones((3, 3)),
+        region_labels=np.array(["R0", "R1", "R2"]),
+        centres=np.zeros((3, 3)),
+    )
+    conn3.configure()
+
+    import tvb.inference.features_pipeline as _fp_mod
+
+    sr_enum = getattr(_fp_mod, "SpatialReduction", None)
+    sr_val = sr_enum.ROI_SUBSET if sr_enum is not None else "roi_subset"
+
+    fp_sr = FeaturePipelineConfig()
+    fp_sr.features.value = ["mean", "fc_sc_corr"]
+    fp_sr.connectivity.value = conn3
+    fp_sr.spatial_reduction.value = sr_val
+    fp_sr.roi_indices.value = [0, 2]
+    fp_sr.nan_fill_value.value = "None"
+    fp_sr.execute(None)
+    np.testing.assert_allclose(fp_sr.feature_pipeline.value.sc_tril, [0.9])
+    np.testing.assert_allclose(_extract_sc_tril(conn3, "SpatialReduction.ROI_SUBSET", [0, 2]), [0.9])
+
+    for scalar_roi in (0, "0"):
+        fp_r0 = FeaturePipelineConfig()
+        fp_r0.features.value = ["mean", "std"]
+        fp_r0.spatial_reduction.value = "roi_subset"
+        fp_r0.roi_indices.value = scalar_roi
+        fp_r0.execute(None)
+        assert list(fp_r0.feature_pipeline.value.roi_indices) == [0]
+        feats_r0 = fp_r0.feature_pipeline.value.transform(np.zeros((1, 16, 1, 3, 1)), fs=100.0)
+        assert np.all(np.isfinite(feats_r0))
+
+    with pytest.raises(ValueError, match="at least 2 regions"):
+        _extract_sc_tril(np.array([[0.0]]), None, None)
+    with pytest.raises(ValueError, match="finite"):
+        _extract_sc_tril(np.array([[0.0, np.nan], [np.nan, 0.0]]), None, None)
+    with pytest.raises(ValueError, match="booleans"):
+        _extract_sc_tril(w3, "roi_subset", [True, False])
+
+
+def test_sbi_hardening_calibration_inference_and_numpy_attn_bias(tmp_path, caplog):
+    import logging
+
+    # 1. CalibratePosterior inline mode with backend="numpy" on Mosaic NetworkSet
+    net, _conn = _make_2node_network()
+    prior_m = ProductPrior([BoxUniform([0.2], [0.4])], names=["ctx.a"])
+    fp_m = FeaturePipeline(["mean", "std"])
+
+    bank_m = OnlineSimulationBank()
+    bank_m.simulator_or_net.value = net
+    bank_m.prior.value = prior_m
+    bank_m.feature_pipeline.value = fp_m
+    bank_m.n_sims.value = 12
+    bank_m.simulation_length.value = 10.0
+    bank_m.monitors.value = [TemporalAverage(period=1.0)]
+    bank_m.seed.value = 19
+    bank_m.execute(None)
+
+    tr_np = TrainPosteriorCDE()
+    tr_np.prior.value = prior_m
+    tr_np.simulation_bank.value = bank_m.simulation_bank.value
+    tr_np.feature_pipeline.value = fp_m
+    tr_np.estimator.value = "MAF"
+    tr_np.hidden_dims.value = 12
+    tr_np.n_transforms.value = 1
+    tr_np.epochs.value = 3
+    tr_np.batch_size.value = 8
+    tr_np.patience.value = 0
+    tr_np.backend.value = "numpy"
+    tr_np.execute(None)
+    post_np = tr_np.posterior.value
+    assert post_np is not None
+    assert post_np.backend_kind == "numpy"
+
+    cal_inline_np = CalibratePosterior()
+    cal_inline_np.posterior.value = post_np
+    cal_inline_np.simulator_or_net.value = net
+    cal_inline_np.prior.value = prior_m
+    cal_inline_np.feature_pipeline.value = fp_m
+    cal_inline_np.n_calibration.value = 4
+    cal_inline_np.n_posterior_samples.value = 15
+    cal_inline_np.simulation_length.value = 10.0
+    cal_inline_np.monitors.value = [TemporalAverage(period=1.0)]
+    cal_inline_np.backend.value = "numpy"
+    cal_inline_np.execute(None)
+    assert cal_inline_np.calibration_report.value.n_calibration == 4
+
+    # 2. bank.seed=None seed-leakage fallback + bank_gid warning + explicit cal / levels validation
+    prior2 = ProductPrior([BoxUniform([0.1], [1.0]), Normal(0.0, 0.5)], names=["a", "b"])
+    rng = np.random.default_rng(77)
+    th2 = prior2.sample(16, seed=77).astype(np.float32)
+    x2 = np.column_stack([th2[:, 0], th2[:, 1]]) + 0.05 * rng.standard_normal((16, 2)).astype(np.float32)
+    bank_noseed = SimulationBank(
+        theta=th2,
+        features=x2,
+        param_names=["a", "b"],
+        feature_names=["mean", "std"],
+        seed=None,
+    )
+    tr_ns = TrainPosteriorCDE()
+    tr_ns.prior.value = prior2
+    tr_ns.simulation_bank.value = bank_noseed
+    tr_ns.estimator.value = "MAF"
+    tr_ns.epochs.value = 3
+    tr_ns.batch_size.value = 8
+    tr_ns.patience.value = 0
+    tr_ns.seed.value = 77
+    tr_ns.execute(None)
+    post_ns = tr_ns.posterior.value
+    assert post_ns.training_metadata["bank_seed"] is None
+    assert post_ns.training_metadata["seed"] == 77
+    assert post_ns.training_metadata["bank_gid"] == str(bank_noseed.gid)
+
+    # Same bank instance triggers bank_gid warning even with seed=None
+    caplog.clear()
+    with caplog.at_level(logging.WARNING):
+        cal_same_gid = CalibratePosterior()
+        cal_same_gid.posterior.value = post_ns
+        cal_same_gid.calibration_bank.value = bank_noseed
+        cal_same_gid.n_posterior_samples.value = 15
+        cal_same_gid.execute(None)
+    assert any("same gid" in r.getMessage() for r in caplog.records)
+
+    # Distinct bank with seed=77 triggers fallback seed-leakage warning against training_metadata["seed"]
+    other_bank_same_seed = SimulationBank(
+        theta=th2[:8],
+        features=x2[:8],
+        param_names=["a", "b"],
+        feature_names=["mean", "std"],
+        seed=77,
+    )
+    caplog.clear()
+    with caplog.at_level(logging.WARNING):
+        cal_fallback_seed = CalibratePosterior()
+        cal_fallback_seed.posterior.value = post_ns
+        cal_fallback_seed.calibration_bank.value = other_bank_same_seed
+        cal_fallback_seed.n_posterior_samples.value = 15
+        cal_fallback_seed.execute(None)
+    assert any("matching training simulation seed" in r.getMessage() for r in caplog.records)
+
+    # Half-specified explicit (theta_cal, None) and scalar/invalid levels rejected
+    cal_half = CalibratePosterior()
+    cal_half.posterior.value = post_ns
+    cal_half.theta_cal.value = th2[:4]
+    with pytest.raises(ValueError, match="both 'theta_cal' and 'x_cal'"):
+        cal_half.execute(None)
+
+    for bad_levels in (0.9, [], [0.0, 0.5], [1.2]):
+        cal_bad_lv = CalibratePosterior()
+        cal_bad_lv.posterior.value = post_ns
+        cal_bad_lv.calibration_bank.value = other_bank_same_seed
+        cal_bad_lv.levels.value = bad_levels
+        with pytest.raises(ValueError, match="levels"):
+            cal_bad_lv.execute(None)
+
+    # 3. InferPosterior slices 2D true_theta with obs_idx and validates bounds
+    out_2d = tmp_path / "tt_2d"
+    inf_2d = InferPosterior()
+    inf_2d.posterior.value = post_ns
+    inf_2d.observed_data.value = other_bank_same_seed
+    inf_2d.obs_idx.value = 3
+    inf_2d.true_theta.value = th2[:8]
+    inf_2d.n_samples.value = 20
+    inf_2d.compute_active_subspace.value = "false"
+    inf_2d.output_dir.value = str(out_2d)
+    inf_2d.execute(None)
+    saved_tt = np.load(out_2d / "true_theta.npy")
+    np.testing.assert_allclose(saved_tt, th2[3], rtol=1e-5, atol=1e-5)
+
+    inf_2d_oob = InferPosterior()
+    inf_2d_oob.posterior.value = post_ns
+    inf_2d_oob.x_obs.value = x2[0]
+    inf_2d_oob.obs_idx.value = 5
+    inf_2d_oob.true_theta.value = th2[:2]
+    with pytest.raises(IndexError, match="true_theta"):
+        inf_2d_oob.execute(None)
+
+    # 4. Happy-path runtime attn_bias on backend="numpy" trained AttnMAF (with backend="auto")
+    prior1 = ProductPrior([BoxUniform([0.1], [1.0])], names=["a"])
+    th1 = prior1.sample(16, seed=5).astype(np.float32)
+    x1 = (
+        th1[:, :, None] * np.ones((1, 4, 2), dtype=np.float32)
+        + 0.05 * np.random.default_rng(5).standard_normal((16, 4, 2)).astype(np.float32)
+    )
+    tok_bank = SimulationBank(
+        theta=th1,
+        features=x1,
+        param_names=["a"],
+        feature_config={"token_shape": [4, 2]},
+    )
+    tr_attn_np = TrainPosteriorCDE()
+    tr_attn_np.prior.value = prior1
+    tr_attn_np.simulation_bank.value = tok_bank
+    tr_attn_np.estimator.value = "AttnMAF"
+    tr_attn_np.hidden_dims.value = [8]
+    tr_attn_np.n_transforms.value = 1
+    tr_attn_np.attn_bias.value = np.zeros((4, 4))
+    tr_attn_np.estimator_kwargs.value = {"d_model": 8, "n_heads": 2, "enc_blocks": 1}
+    tr_attn_np.epochs.value = 3
+    tr_attn_np.batch_size.value = 8
+    tr_attn_np.patience.value = 0
+    tr_attn_np.backend.value = "numpy"
+    tr_attn_np.execute(None)
+    post_attn_np = tr_attn_np.posterior.value
+    assert post_attn_np.backend_kind == "numpy"
+
+    runtime_bias = np.full((4, 4), 0.1, dtype=np.float64)
+    inf_bias_np = InferPosterior()
+    inf_bias_np.posterior.value = post_attn_np
+    inf_bias_np.observed_data.value = tok_bank
+    inf_bias_np.obs_idx.value = 1
+    inf_bias_np.attn_bias.value = runtime_bias
+    inf_bias_np.backend.value = "auto"
+    inf_bias_np.n_samples.value = 20
+    inf_bias_np.compute_active_subspace.value = False
+    inf_bias_np.execute(None)
+    assert inf_bias_np.samples.value.shape == (20, 1)
+    assert np.all(np.isfinite(inf_bias_np.samples.value))
+
+    cal_bias_np = CalibratePosterior()
+    cal_bias_np.posterior.value = post_attn_np
+    cal_bias_np.calibration_bank.value = SimulationBank(
+        theta=th1[:6],
+        features=x1[:6],
+        param_names=["a"],
+        feature_config={"token_shape": [4, 2]},
+        seed=999,
+    )
+    cal_bias_np.attn_bias.value = runtime_bias
+    cal_bias_np.backend.value = "auto"
+    cal_bias_np.n_posterior_samples.value = 12
+    cal_bias_np.execute(None)
+    assert cal_bias_np.calibration_report.value.n_calibration == 6

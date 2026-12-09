@@ -114,13 +114,17 @@ def _exec_notebook_cells(nb, capsys=None, expect_plots=True, expect_found=True):
         assert "import sbi" not in code
         assert "from sbi" not in code
         exec(compile(code, "<viewer_cell>", "exec"), ns, ns)
-    if capsys is not None and expect_found:
+    captured_out = ""
+    if capsys is not None:
         captured = capsys.readouterr()
-        assert "not found" not in captured.out.lower()
-        assert "not found" not in captured.err.lower()
+        captured_out = captured.out
+        if expect_found:
+            assert "not found" not in captured.out.lower()
+            assert "not found" not in captured.err.lower()
     if expect_plots:
         assert len(plt.get_fignums()) >= 1
     plt.close("all")
+    return captured_out
 
 
 def test_clean_component_path_and_legacy_viewer_dispatch(tmp_path, monkeypatch):
@@ -593,7 +597,7 @@ def test_storage_and_viewer_audit_regressions(tmp_path, monkeypatch, capsys):
     monkeypatch.setattr(
         neocom_h5.REGISTRY,
         "get_h5file_for_datatype",
-        lambda dt_cls: neocom_h5.H5File if dt_cls is NetworkSet else neocom_h5.H5File,
+        lambda dt_cls: neocom_h5.H5File,
     )
     p_unreg = StoreFactory.store_data_piece(ns, str(unreg_dir), "h5")
     import h5py
@@ -684,22 +688,104 @@ def test_storage_and_viewer_audit_regressions(tmp_path, monkeypatch, capsys):
             "xid",
             "edge.xircuits",
         )
-        _exec_notebook_cells(nb, capsys=capsys, expect_plots=True, expect_found=True)
+        out_txt = _exec_notebook_cells(nb, capsys=capsys, expect_plots=True, expect_found=True)
         if cls_name == "OnlineSimulationBank":
             # Verify 3D token shape was printed (not "No summary features available")
-            nb_check = factory.get_notebook_for_component(
-                cls_name,
-                cid,
-                "xai_components/xai_tvb_sbi/inference_components.py",
-                {"output_dir": str(edge_dir)},
-                "xid",
-                "edge.xircuits",
-            )
-            ns_check = {}
-            capsys.readouterr()
-            plt.close("all")
-            exec(compile(nb_check.cells[-1]["source"], "<tok>", "exec"), ns_check, ns_check)
-            out_txt = capsys.readouterr().out
-            plt.close("all")
             assert "token_features_shape: (12, 4, 3)" in out_txt
             assert "No summary features available" not in out_txt
+
+
+def test_parse_array_literal_oom_hardening_and_utils_helpers():
+    from xai_components.utils import (
+        normalize_xircuits_stem,
+        parse_array_literal,
+        strip_literal_quotes,
+    )
+
+    assert strip_literal_quotes(" 'hello' ") == "hello"
+    assert strip_literal_quotes(None) == ""
+    assert normalize_xircuits_stem('"/tmp/my-flow.xircuits"') == "my_flow"
+
+    # Valid literals continue to parse cleanly
+    assert parse_array_literal('np.zeros(3, dtype="float32")').dtype == np.float32
+    assert parse_array_literal("np.eye(3, M=None)").shape == (3, 3)
+    assert parse_array_literal("np.linspace(0, 1, 5)").shape == (5,)
+
+    # Memory-allocation DoS bypasses are rejected
+    for expr in (
+        'np.zeros(1, dtype="S1000000000")',
+        'np.zeros(1, dtype="(100000000,)f8")',
+        'np.zeros(1, "S1000000000")',
+        'np.zeros(1, dtype="O")',
+        "np.eye(10000, M=None)",
+        "np.linspace(np.zeros(1000), np.ones(1000), 1000000)",
+    ):
+        with pytest.raises(ValueError):
+            parse_array_literal(expr)
+
+
+def test_storage_drive_failure_network_set_and_unsupported_format(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setattr(store_results, "STORE_RESULTS_DIR", str(tmp_path / "stage_edge"))
+
+    ns = _make_sample_network_set()
+    ts = TimeSeries(title="T_edge", data=np.zeros((3, 1, 1, 1)), time=np.arange(3, dtype=np.float64))
+
+    # Unsupported format raises NotImplementedError across datatypes
+    for obj in (ts, ns):
+        with pytest.raises(NotImplementedError):
+            StoreFactory.store_data_piece(obj, str(tmp_path / "bad_fmt"), "csv")
+
+    # StoreResultsToDrive upload failure (create_results_folder_in_collab -> False) keeps staging dir
+    monkeypatch.setattr(
+        StoreResultsToDrive,
+        "create_results_folder_in_collab",
+        staticmethod(lambda collab, folder, out_dir: False),
+    )
+    fail_drive = StoreResultsToDrive()
+    fail_drive.data_to_store.value = ns
+    fail_drive.collab_name.value = "missing_collab"
+    fail_drive.format.value = "npz"
+    fail_drive.execute({})
+    kept = list(tmp_path.glob("stage_edge_*"))
+    assert len(kept) == 1
+    assert any(p.name.startswith("NetworkSet_") and p.suffix == ".npz" for p in kept[0].iterdir())
+
+    # NetworkSet stored via StoreResultsToDrive.execute() and StoreResultsToBucket.execute()
+    drive_uploaded = []
+
+    class FakeSubFolder:
+        path = "/fake/ns"
+
+        def upload_local_file(self, fpath):
+            assert os.path.isfile(fpath)
+            drive_uploaded.append(os.path.basename(fpath))
+            return type("UploadedFile", (), {"path": f"/fake/ns/{os.path.basename(fpath)}"})()
+
+    monkeypatch.setattr(
+        StoreResultsToDrive,
+        "create_results_folder_in_collab",
+        staticmethod(lambda collab, folder, out_dir: FakeSubFolder()),
+    )
+    ok_drive = StoreResultsToDrive()
+    ok_drive.data_to_store.value = ns
+    ok_drive.collab_name.value = "collab_ns"
+    ok_drive.format.value = "h5"
+    ok_drive.execute({})
+    assert len(drive_uploaded) == 1 and drive_uploaded[0].startswith("NetworkSet_") and drive_uploaded[0].endswith(".h5")
+
+    bucket_uploaded = []
+
+    class FakeBucketWrapper:
+        def upload_file_to(self, local_path, bucket_name, folder, filename):
+            assert os.path.isfile(local_path)
+            bucket_uploaded.append((bucket_name, filename))
+            return True
+
+    monkeypatch.setattr(store_results, "BucketWrapper", FakeBucketWrapper)
+    ok_bucket = StoreResultsToBucket()
+    ok_bucket.data_to_store.value = ns
+    ok_bucket.bucket_name.value = "bucket_ns"
+    ok_bucket.format.value = "npz"
+    ok_bucket.execute({})
+    assert len(bucket_uploaded) == 1 and bucket_uploaded[0][1].startswith("NetworkSet_") and bucket_uploaded[0][1].endswith(".npz")

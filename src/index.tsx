@@ -334,29 +334,46 @@ const xircuits: JupyterFrontEndPlugin<void> = {
     });
 
     let outputPanel: OutputPanel;
+    let panelCreationPromise: Promise<OutputPanel> | null = null;
     /**
       * Creates a output panel.
       *
       * @returns The panel
       */
     async function createPanel(): Promise<OutputPanel> {
-      let splitMode: DockLayout.InsertMode = 'split-bottom' as DockLayout.InsertMode; // default value
-        
-      try {
-        const data = await requestAPI<any>('config/split_mode');
-          splitMode = data.splitMode as DockLayout.InsertMode;
-      } catch (err) {
-        console.error('Error fetching split mode from server:', err);
+      if (panelCreationPromise) {
+        return panelCreationPromise;
       }
-        
-      outputPanel = new OutputPanel(app.serviceManager, rendermime, widgetFactory, translator);
-      app.shell.add(outputPanel, 'main', { mode: splitMode });
-      return outputPanel;
+
+      panelCreationPromise = (async () => {
+        try {
+          let splitMode: DockLayout.InsertMode = 'split-bottom' as DockLayout.InsertMode; // default value
+
+          try {
+            const data = await requestAPI<any>('config/split_mode');
+            splitMode = data.splitMode as DockLayout.InsertMode;
+          } catch (err) {
+            console.error('Error fetching split mode from server:', err);
+          }
+
+          if (!outputPanel || outputPanel.isDisposed) {
+            outputPanel = new OutputPanel(app.serviceManager, rendermime, widgetFactory, translator);
+            app.shell.add(outputPanel, 'main', { mode: splitMode });
+          }
+          return outputPanel;
+        } finally {
+          panelCreationPromise = null;
+        }
+      })();
+
+      return panelCreationPromise;
     }
 
     // Dispose the output panel when closing browser or tab
     window.addEventListener('beforeunload', function (e) {
-      outputPanel.dispose();
+      if (outputPanel && !outputPanel.isDisposed) {
+        outputPanel.dispose();
+      }
     });
 
     // Execute command and display at output panel
@@ -365,14 +382,35 @@ const xircuits: JupyterFrontEndPlugin<void> = {
         const xircuitsLogger = new Log(app);
 
         // Create the panel if it does not exist
-        if (!outputPanel || outputPanel.isDisposed) {
-          await createPanel();
+        const panel = (!outputPanel || outputPanel.isDisposed)
+          ? await createPanel()
+          : outputPanel;
+
+        if (panel.isDisposed) {
+          return;
         }
-    
-        outputPanel.session.ready.then(async () => {
-          const code = args['code'] as string;
-          outputPanel.execute(code, xircuitsLogger);
+
+        await new Promise<void>((resolve, reject) => {
+          const onDisposed = () => resolve();
+          panel.disposed.connect(onDisposed);
+          panel.session.ready.then(
+            () => {
+              panel.disposed.disconnect(onDisposed);
+              resolve();
+            },
+            err => {
+              panel.disposed.disconnect(onDisposed);
+              reject(err);
+            }
+          );
         });
+
+        if (panel.isDisposed) {
+          return;
+        }
+
+        const code = args['code'] as string;
+        panel.execute(code, xircuitsLogger);
       },
     });
 

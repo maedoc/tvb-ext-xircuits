@@ -5,7 +5,7 @@
 # (c) 2022-2026, TVB Widgets Team
 #
 
-from collections.abc import Mapping
+from collections.abc import Iterable, Mapping
 from typing import Union
 
 import numpy
@@ -13,31 +13,61 @@ from tvb.inference.features_pipeline import FeaturePipeline
 
 from xai_components.base import Component, InArg, InCompArg, OutArg, xai_component
 
-from ._common import maybe_parse_literal, parse_optional_array, parse_optional_str_or_list
+from ._common import (
+    maybe_parse_literal,
+    parse_optional_array,
+    parse_optional_literal,
+    parse_optional_str_or_list,
+    strip_literal_quotes,
+)
 
 
 def _has_feature(features_spec, target):
     if isinstance(features_spec, Mapping):
-        return any(
-            target in (vals if isinstance(vals, (list, tuple)) else [vals])
-            for vals in features_spec.values()
-        )
-    if isinstance(features_spec, str):
+        return any(_has_feature(vals, target) for vals in features_spec.values())
+    if isinstance(features_spec, (str, bytes)):
         return features_spec == target
-    return target in features_spec
+    if isinstance(features_spec, numpy.ndarray) and features_spec.ndim == 0:
+        return features_spec.item() == target
+    if isinstance(features_spec, Iterable):
+        return any(v == target for v in features_spec)
+    return features_spec == target
 
 
 def _extract_sc_tril(connectivity, spatial_reduction, roi_indices):
     raw_w = connectivity.weights if hasattr(connectivity, "weights") else connectivity
-    w = numpy.asarray(maybe_parse_literal(raw_w), dtype=numpy.float64)
+    w = parse_optional_array(raw_w, dtype=numpy.float64)
+    if w is None:
+        raise ValueError("connectivity weights must not be None to extract sc_tril.")
     if w.ndim != 2 or w.shape[0] != w.shape[1]:
         raise ValueError(
             f"connectivity weights must be a square 2D matrix to extract sc_tril, got shape {w.shape}."
         )
+    if not numpy.all(numpy.isfinite(w)):
+        raise ValueError("connectivity weights must contain only finite entries to extract sc_tril.")
     sr_norm = str(spatial_reduction or "").strip().lower()
-    if sr_norm in ("roi_subset", "roisubset", "spatialreduction.roisubset") and roi_indices:
-        idx = [int(i) for i in roi_indices]
-        w = w[numpy.ix_(idx, idx)]
+    if sr_norm in (
+        "roi_subset",
+        "roisubset",
+        "spatialreduction.roisubset",
+        "spatialreduction.roi_subset",
+    ) and roi_indices is not None:
+        if isinstance(roi_indices, (bool, numpy.bool_)):
+            raise ValueError("roi_indices must contain integer indices, not booleans.")
+        roi_list = (
+            [int(roi_indices)]
+            if isinstance(roi_indices, (int, numpy.integer))
+            else list(roi_indices)
+        )
+        if len(roi_list) > 0:
+            if any(isinstance(i, (bool, numpy.bool_)) for i in roi_list):
+                raise ValueError("roi_indices must contain integer indices, not booleans.")
+            idx = [int(i) for i in roi_list]
+            w = w[numpy.ix_(idx, idx)]
+    if w.shape[0] < 2:
+        raise ValueError(
+            f"connectivity weights must have at least 2 regions to extract sc_tril, got shape {w.shape}."
+        )
     tril_i, tril_j = numpy.tril_indices(w.shape[0], k=-1)
     return w[tril_i, tril_j]
 
@@ -88,7 +118,7 @@ class FeaturePipelineConfig(Component):
             raise ValueError("FeaturePipelineConfig requires 'features'.")
         if isinstance(raw_features, str):
             text = raw_features.strip()
-            if not text:
+            if not text or strip_literal_quotes(text) in ("", "None"):
                 raise ValueError("FeaturePipelineConfig 'features' string cannot be empty.")
             features = maybe_parse_literal(text) if text.startswith(("[", "(", "{")) else [text]
         else:
@@ -97,21 +127,39 @@ class FeaturePipelineConfig(Component):
             raise ValueError("FeaturePipelineConfig 'features' must not be empty.")
 
         monitor_names = parse_optional_str_or_list(self.monitor_names.value)
-        voi_indices = maybe_parse_literal(self.voi_indices.value)
-        windows_ms = maybe_parse_literal(self.windows_ms.value)
+        voi_indices = parse_optional_literal(self.voi_indices.value)
+        windows_ms = parse_optional_literal(self.windows_ms.value)
         roi_indices = parse_optional_str_or_list(self.roi_indices.value)
-        if isinstance(roi_indices, str):
-            roi_indices = [int(roi_indices)]
+        if roi_indices is not None:
+            if isinstance(roi_indices, (bool, numpy.bool_)):
+                raise ValueError(
+                    "FeaturePipelineConfig 'roi_indices' must contain integers, not booleans."
+                )
+            if isinstance(roi_indices, (str, int, numpy.integer)):
+                roi_indices = [int(roi_indices)]
+            else:
+                roi_list = list(roi_indices)
+                if any(isinstance(i, (bool, numpy.bool_)) for i in roi_list):
+                    raise ValueError(
+                        "FeaturePipelineConfig 'roi_indices' must contain integers, not booleans."
+                    )
+                roi_indices = [int(i) for i in roi_list]
 
         spatial_reduction = self.spatial_reduction.value
+        if isinstance(spatial_reduction, str) and strip_literal_quotes(spatial_reduction) in (
+            "",
+            "None",
+        ):
+            spatial_reduction = None
         sc_tril = parse_optional_array(self.sc_tril.value, dtype=numpy.float64)
         if sc_tril is not None:
             sc_tril = sc_tril.reshape(-1)
         elif _has_feature(features, "fc_sc_corr") and self.connectivity.value is not None:
             sc_tril = _extract_sc_tril(self.connectivity.value, spatial_reduction, roi_indices)
 
-        feature_params = maybe_parse_literal(self.feature_params.value)
-        fs_val = maybe_parse_literal(self.fs.value)
+        feature_params = parse_optional_literal(self.feature_params.value)
+        fs_val = parse_optional_literal(self.fs.value)
+        nan_fill_raw = parse_optional_literal(self.nan_fill_value.value)
 
         pipeline = FeaturePipeline(
             features=features,
@@ -147,10 +195,6 @@ class FeaturePipelineConfig(Component):
             spatial_reduction=spatial_reduction,
             roi_indices=roi_indices,
             fs=fs_val,
-            nan_fill_value=(
-                float(self.nan_fill_value.value)
-                if self.nan_fill_value.value is not None
-                else None
-            ),
+            nan_fill_value=(float(nan_fill_raw) if nan_fill_raw is not None else None),
         )
         self.feature_pipeline.value = pipeline

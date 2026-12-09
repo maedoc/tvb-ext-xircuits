@@ -92,7 +92,9 @@ export class OutputPanel extends StackedPanel {
     }
 
     dispose(): void {
-        this._sessionContext.sessionManager.shutdown(this._sessionContext.session.id);
+        if (this._sessionContext.session?.id) {
+            this._sessionContext.sessionManager.shutdown(this._sessionContext.session.id);
+        }
         this._sessionContext.dispose();
         this._sessionContext.sessionManager.refreshRunning();
         super.dispose();
@@ -101,6 +103,9 @@ export class OutputPanel extends StackedPanel {
     execute(code: string, xircuitLogger: Log): void {
         SimplifiedOutputArea.execute(code, this._outputarea, this._sessionContext)
             .then((msg: KernelMessage.IExecuteReplyMsg) => {
+                if (this.isDisposed || this._outputarea.isDisposed) {
+                    return;
+                }
                 const outputs = this._outputarea.model.toJSON();
                 if (outputs.length > 0) {
                     for (let index = 0; index < outputs.length; index++) {

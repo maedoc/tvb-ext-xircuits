@@ -13,12 +13,23 @@ from scipy import sparse as sp
 from xai_components.utils import chain_list, maybe_parse_literal, parse_array_literal
 
 
+def is_none_like(value):
+    """Return True when ``value`` is ``None`` or a blank / ``'None'`` string literal."""
+    if value is None:
+        return True
+    return isinstance(value, str) and value.strip().strip("'\"") in ("", "None")
+
+
 def to_csr_matrix(value, name="matrix"):
     """Convert dense 2D array/list/string or sparse matrix/array to floating ``scipy.sparse.csr_matrix``."""
-    if value is None:
+    if is_none_like(value):
         return None
     parsed = maybe_parse_literal(value)
+    if parsed is None:
+        return None
     if sp.issparse(parsed):
+        if parsed.ndim != 2:
+            raise ValueError(f"{name} must be a 2D matrix, got shape {parsed.shape}.")
         csr = sp.csr_matrix(parsed)
         if not np.issubdtype(csr.dtype, np.floating):
             csr = csr.astype(np.float64)
@@ -30,7 +41,7 @@ def to_csr_matrix(value, name="matrix"):
 
 
 def _validate_cvar_parsed(parsed):
-    if isinstance(parsed, bool):
+    if isinstance(parsed, (bool, np.bool_)):
         raise TypeError("cvar specification cannot be a boolean.")
     if isinstance(parsed, np.ndarray):
         if parsed.dtype == np.bool_:
@@ -38,7 +49,7 @@ def _validate_cvar_parsed(parsed):
         return parsed
     if isinstance(parsed, (list, tuple)):
         for item in parsed:
-            if isinstance(item, bool):
+            if isinstance(item, (bool, np.bool_)):
                 raise TypeError("cvar specification list cannot contain booleans.")
         return list(parsed)
     return parsed
@@ -48,7 +59,7 @@ def parse_cvar_spec(value):
     """Parse coupling-variable specifier preserving string variable names vs literal lists/arrays."""
     if value is None:
         return None
-    if isinstance(value, bool):
+    if isinstance(value, (bool, np.bool_)):
         raise TypeError("cvar specification cannot be a boolean.")
     if isinstance(value, (int, np.integer)):
         return int(value)
@@ -91,10 +102,15 @@ def coerce_int_cvar_array(value, name="cvar"):
 
 def parse_mode_map(value):
     """Parse ``mode_map`` input into a strictly 2D ``float64`` ndarray without flattening ``(1, 1)``."""
-    if value is None:
+    if is_none_like(value):
         return None
     parsed = maybe_parse_literal(value)
-    arr = np.asarray(parsed, dtype=np.float64)
+    if parsed is None:
+        return None
+    raw_arr = np.asarray(parsed)
+    if raw_arr.dtype == np.bool_:
+        raise TypeError("mode_map cannot have boolean dtype.")
+    arr = np.asarray(raw_arr, dtype=np.float64)
     if arr.ndim == 0:
         arr = arr.reshape((1, 1))
     elif arr.ndim == 1:
@@ -106,6 +122,8 @@ def parse_mode_map(value):
             )
     elif arr.ndim != 2:
         raise ValueError(f"mode_map must be 2D, got shape {arr.shape}.")
+    if arr.size == 0 or 0 in arr.shape:
+        raise ValueError(f"mode_map must not be empty, got shape {arr.shape}.")
     if not np.all(np.isfinite(arr)):
         raise ValueError("mode_map entries must be finite.")
     return np.ascontiguousarray(arr, dtype=np.float64)
@@ -113,10 +131,20 @@ def parse_mode_map(value):
 
 def parse_1d_float_array(value, name="array"):
     """Parse optional 1D floating array input (list/ndarray/string)."""
-    if value is None:
+    if is_none_like(value):
         return None
     parsed = maybe_parse_literal(value)
-    arr = np.asarray(parsed, dtype=np.float64).reshape(-1)
+    if parsed is None:
+        return None
+    raw_arr = np.asarray(parsed)
+    if raw_arr.dtype == np.bool_:
+        raise TypeError(f"{name} cannot have boolean dtype.")
+    arr = np.asarray(raw_arr, dtype=np.float64)
+    if arr.ndim > 1:
+        raise ValueError(f"{name} must be 1D, got shape {arr.shape}.")
+    arr = arr.reshape(-1)
     if arr.size == 0:
         raise ValueError(f"{name} must not be empty.")
+    if not np.all(np.isfinite(arr)):
+        raise ValueError(f"{name} entries must be finite.")
     return arr

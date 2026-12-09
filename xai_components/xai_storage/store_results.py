@@ -307,23 +307,37 @@ class StoreFactory(object):
 
     @staticmethod
     def store_data_piece(data_piece, output_directory, save_format):
-        from tvb.datatypes.inference import (
-            AmortizedPosterior,
-            PosteriorCalibrationReport,
-            PosteriorResult,
-            SimulationBank,
-        )
         from tvb.datatypes.time_series import TimeSeries
-        from tvb.simulator.mosaic import NetworkSet
 
         if isinstance(data_piece, TimeSeries):
             return StoreFactory.store_time_series(data_piece, output_directory, save_format)
-        if isinstance(
-            data_piece,
-            (SimulationBank, AmortizedPosterior, PosteriorCalibrationReport, PosteriorResult),
-        ):
+
+        try:
+            from tvb.datatypes.inference import (
+                AmortizedPosterior,
+                PosteriorCalibrationReport,
+                PosteriorResult,
+                SimulationBank,
+            )
+        except ImportError:
+            inference_types = ()
+        else:
+            inference_types = (
+                SimulationBank,
+                AmortizedPosterior,
+                PosteriorCalibrationReport,
+                PosteriorResult,
+            )
+
+        if inference_types and isinstance(data_piece, inference_types):
             return StoreFactory.store_inference_datatype(data_piece, output_directory, save_format)
-        if isinstance(data_piece, NetworkSet):
+
+        try:
+            from tvb.simulator.mosaic import NetworkSet
+        except ImportError:
+            NetworkSet = None
+
+        if NetworkSet is not None and isinstance(data_piece, NetworkSet):
             return StoreFactory.store_network_set(data_piece, output_directory, save_format)
 
         msg = (
@@ -479,7 +493,7 @@ class StoreFactory(object):
         if getattr(proj, 'target_cvar', None) is not None:
             pg.create_dataset('target_cvar', data=numpy.asarray(proj.target_cvar, dtype=numpy.int64))
         if getattr(proj, 'mode_map', None) is not None:
-            pg.create_dataset('mode_map', data=numpy.asarray(proj.mode_map, dtype=numpy.int64))
+            pg.create_dataset('mode_map', data=numpy.asarray(proj.mode_map))
         if getattr(proj, 'weights', None) is not None:
             w_grp = pg.create_group('weights')
             data, indices, indptr, shape = _csr_arrays(proj.weights)

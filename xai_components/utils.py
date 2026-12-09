@@ -7,6 +7,8 @@
 
 import ast
 import math
+import os
+import re
 import numpy  # DO NOT remove this; needed when Numpy Array Literals are used
 import numpy as np
 from inspect import isclass
@@ -36,6 +38,57 @@ _ALLOWED_NUMPY_DTYPE_NAMES = {
 }
 
 _MAX_LITERAL_ELEMENTS = 1_000_000
+_MAX_LITERAL_NBYTES = 64 * 1024 * 1024
+
+_POSITIONAL_DTYPE_INDEX = {
+    'array': 1,
+    'asarray': 1,
+    'zeros': 1,
+    'ones': 1,
+    'full': 2,
+    'eye': 3,
+    'arange': 3,
+    'linspace': 5,
+}
+
+
+def strip_literal_quotes(value):
+    """Strip matching surrounding single or double quotes from a string value."""
+    if value is None:
+        return ""
+    text = str(value).strip()
+    if len(text) >= 2 and text[0] == text[-1] and text[0] in ("'", '"'):
+        return text[1:-1].strip()
+    return text
+
+
+def normalize_xircuits_stem(xircuits_filename):
+    """Return normalized workflow stem with directories, ``.xircuits``, and non-word chars sanitized."""
+    cleaned = strip_literal_quotes(xircuits_filename)
+    if not cleaned:
+        return ""
+    base = os.path.basename(cleaned)
+    if base.endswith(".xircuits"):
+        base = base[:-len(".xircuits")]
+    if not base:
+        return ""
+    return re.sub(r"\W", "_", base)
+
+
+def _validate_literal_dtype(dtype_spec):
+    """Validate that ``dtype_spec`` resolves to a plain scalar numeric/bool NumPy dtype."""
+    try:
+        dt = np.dtype(dtype_spec)
+    except TypeError as exc:
+        raise ValueError(f"Unsupported dtype in array literal: {dtype_spec!r}") from exc
+    if (
+        dt.subdtype is not None
+        or dt.fields is not None
+        or dt.kind not in ('b', 'i', 'u', 'f', 'c')
+        or dt.itemsize > 16
+    ):
+        raise ValueError(f"Unsupported dtype in array literal: {dtype_spec!r}")
+    return dt
 
 _ALLOWED_NUMPY_FUNCS = {
     'array': np.array,
@@ -51,6 +104,10 @@ _ALLOWED_NUMPY_FUNCS = {
 
 def _check_literal_element_limit(func_name, args, kwargs):
     """Guard shape/range-based NumPy literal constructors against huge allocations."""
+    pos_dtype_idx = _POSITIONAL_DTYPE_INDEX.get(func_name)
+    if pos_dtype_idx is not None and len(args) > pos_dtype_idx and args[pos_dtype_idx] is not None:
+        _validate_literal_dtype(args[pos_dtype_idx])
+
     if func_name in ('zeros', 'ones', 'full'):
         shape = args[0] if args else kwargs.get('shape')
         if isinstance(shape, (int, np.integer)) and not isinstance(shape, bool):
@@ -68,23 +125,36 @@ def _check_literal_element_limit(func_name, args, kwargs):
     elif func_name == 'eye':
         n = args[0] if args else kwargs.get('N')
         m = args[1] if len(args) >= 2 else kwargs.get('M', n)
+        if m is None:
+            m = n
         if (
             isinstance(n, (int, np.integer))
             and not isinstance(n, bool)
             and isinstance(m, (int, np.integer))
             and not isinstance(m, bool)
         ):
-            count = int(n) * int(m)
-            if count > _MAX_LITERAL_ELEMENTS:
+            n_int, m_int = int(n), int(m)
+            count = n_int * m_int
+            if n_int > 0 and m_int > 0 and count > _MAX_LITERAL_ELEMENTS:
                 raise ValueError(
                     f"Array literal eye size {count} exceeds limit {_MAX_LITERAL_ELEMENTS}."
                 )
     elif func_name == 'linspace':
+        start = args[0] if len(args) >= 1 else kwargs.get('start')
+        stop = args[1] if len(args) >= 2 else kwargs.get('stop')
         num = args[2] if len(args) >= 3 else kwargs.get('num', 50)
         if isinstance(num, (int, np.integer)) and not isinstance(num, bool):
-            if int(num) > _MAX_LITERAL_ELEMENTS:
+            base_elems = 1
+            if start is not None and stop is not None:
+                try:
+                    bshape = np.broadcast_shapes(np.shape(start), np.shape(stop))
+                    base_elems = math.prod(bshape) if bshape else 1
+                except ValueError:
+                    base_elems = 1
+            count = base_elems * max(0, int(num))
+            if count > _MAX_LITERAL_ELEMENTS:
                 raise ValueError(
-                    f"Array literal linspace size {int(num)} exceeds limit {_MAX_LITERAL_ELEMENTS}."
+                    f"Array literal linspace size {count} exceeds limit {_MAX_LITERAL_ELEMENTS}."
                 )
     elif func_name == 'arange':
         start, stop, step = None, None, kwargs.get('step', 1)
@@ -109,7 +179,7 @@ def _check_literal_element_limit(func_name, args, kwargs):
 
 def _eval_dtype_node(node):
     if isinstance(node, ast.Constant) and isinstance(node.value, str):
-        return np.dtype(node.value)
+        return _validate_literal_dtype(node.value)
     if isinstance(node, ast.Name) and node.id in _ALLOWED_NUMPY_DTYPE_NAMES:
         return np.dtype(_ALLOWED_NUMPY_DTYPE_NAMES[node.id])
     if (
@@ -168,9 +238,12 @@ def _eval_array_ast(node):
                 kwargs[kw.arg] = _eval_array_ast(kw.value)
         _check_literal_element_limit(func_name, args, kwargs)
         result = _ALLOWED_NUMPY_FUNCS[func_name](*args, **kwargs)
-        if isinstance(result, np.ndarray) and result.size > _MAX_LITERAL_ELEMENTS:
+        if isinstance(result, np.ndarray) and (
+            result.size > _MAX_LITERAL_ELEMENTS or result.nbytes > _MAX_LITERAL_NBYTES
+        ):
             raise ValueError(
-                f"Array literal size {result.size} exceeds limit {_MAX_LITERAL_ELEMENTS}."
+                f"Array literal size {result.size} ({result.nbytes} bytes) exceeds limits "
+                f"({_MAX_LITERAL_ELEMENTS} elements, {_MAX_LITERAL_NBYTES} bytes)."
             )
         return result
     raise ValueError(f"Unsupported expression in array literal: {ast.dump(node)}")

@@ -5,6 +5,7 @@
 # (c) 2022-2026, TVB Widgets Team
 #
 
+from collections.abc import Iterable, Mapping
 import os
 from typing import Union
 
@@ -28,7 +29,7 @@ from tvb.inference.npe import (
     sbi_train_online,
 )
 from tvb.inference.priors import prior_from_dict
-from tvb.simulator.monitors import Monitor, TemporalAverage
+from tvb.simulator.monitors import Monitor
 
 from xai_components.base import InArg, InCompArg, OutArg, xai_component
 from xai_components.base_tvb import ComponentWithViewer
@@ -36,13 +37,26 @@ from xai_components.logger.builder import get_logger
 from xai_components.utils import print_component_summary
 
 from ._common import (
-    maybe_parse_literal,
     parse_optional_array,
+    parse_optional_bool,
+    parse_optional_literal,
     parse_optional_str_or_list,
     resolve_sbi_output_dir,
+    strip_literal_quotes,
 )
 
 LOGGER = get_logger(__name__)
+
+
+def _normalize_backend(value):
+    if value is None:
+        return 'auto'
+    if isinstance(value, str):
+        cleaned = strip_literal_quotes(value)
+        if cleaned in ("", "None"):
+            return 'auto'
+        return cleaned
+    return str(value)
 
 
 def _normalize_param_names(raw_names):
@@ -57,10 +71,28 @@ def _normalize_param_names(raw_names):
 def _normalize_monitors(raw_mons):
     if raw_mons is None:
         return None
+    if isinstance(raw_mons, str):
+        cleaned = strip_literal_quotes(raw_mons)
+        if cleaned in ("", "None", "[]", "()"):
+            return None
+        raise ValueError(
+            f"'monitors' must be a TVB Monitor or sequence of Monitor instances, got string {raw_mons!r}."
+        )
     if isinstance(raw_mons, Monitor):
         return [raw_mons]
+    if not isinstance(raw_mons, Iterable) or isinstance(raw_mons, (bytes, Mapping)):
+        raise ValueError(
+            f"'monitors' must be a TVB Monitor or sequence of Monitor instances, got {type(raw_mons).__name__}."
+        )
     mons = list(raw_mons)
-    return mons if mons else [TemporalAverage(period=1.0)]
+    if not mons:
+        return None
+    for i, mon in enumerate(mons):
+        if not isinstance(mon, Monitor):
+            raise ValueError(
+                f"'monitors[{i}]' must be a TVB Monitor instance, got {type(mon).__name__}."
+            )
+    return mons
 
 
 def _validate_attn_bias_array(attn_bias):
@@ -87,8 +119,10 @@ def _extract_valid_bank_arrays(bank, label="SimulationBank"):
         or feat_arr.ndim == 0
         or theta_arr.shape[0] == 0
         or feat_arr.shape[0] == 0
+        or theta_arr.size == 0
+        or feat_arr.size == 0
     ):
-        raise ValueError(f"{label} contains zero simulations.")
+        raise ValueError(f"{label} contains zero simulations or empty arrays.")
     if theta_arr.shape[0] != feat_arr.shape[0]:
         raise ValueError(
             f"{label} row count mismatch: theta has {theta_arr.shape[0]} rows, "
@@ -97,9 +131,18 @@ def _extract_valid_bank_arrays(bank, label="SimulationBank"):
     vm = getattr(bank, "valid_mask", None)
     if vm is not None:
         vm_arr = numpy.asarray(vm, dtype=bool).ravel()
-        if vm_arr.size == theta_arr.shape[0]:
-            theta_arr = theta_arr[vm_arr]
-            feat_arr = feat_arr[vm_arr]
+        if vm_arr.size > 0:
+            if vm_arr.size == theta_arr.shape[0]:
+                theta_arr = theta_arr[vm_arr]
+                feat_arr = feat_arr[vm_arr]
+            elif not (
+                getattr(bank, "n_sims", None) == vm_arr.size
+                and int(vm_arr.sum()) == theta_arr.shape[0]
+            ):
+                raise ValueError(
+                    f"{label} valid_mask length ({vm_arr.size}) does not match "
+                    f"theta/features rows ({theta_arr.shape[0]})."
+                )
     if theta_arr.shape[0] == 0:
         raise ValueError(f"{label} has zero valid simulations after valid_mask filtering.")
     if not (numpy.all(numpy.isfinite(theta_arr)) and numpy.all(numpy.isfinite(feat_arr))):
@@ -110,9 +153,10 @@ def _extract_valid_bank_arrays(bank, label="SimulationBank"):
 
 
 def _validate_runtime_attn_bias(posterior, attn_bias, requested_backend):
+    eff_backend_out = _normalize_backend(requested_backend)
     bias_arr = _validate_attn_bias_array(attn_bias)
     if bias_arr is None:
-        return None
+        return None, eff_backend_out
     est_kind = (
         posterior.estimator_kind
         if isinstance(posterior, AmortizedPosterior)
@@ -122,7 +166,7 @@ def _validate_runtime_attn_bias(posterior, attn_bias, requested_backend):
         raise ValueError(
             f"Runtime 'attn_bias' is only valid for AttnMAF posteriors, got {est_kind!r}."
         )
-    req = str(requested_backend or "auto").strip().lower()
+    req = eff_backend_out.strip().lower()
     post_backend = str(
         getattr(posterior, "backend_kind", getattr(posterior, "backend", "")) or ""
     ).strip().lower()
@@ -139,7 +183,9 @@ def _validate_runtime_attn_bias(posterior, attn_bias, requested_backend):
             "(leave attn_bias=None) to use the fitted bias, or train the posterior with "
             "backend='numpy' to override 'attn_bias' at inference/calibration time."
         )
-    return bias_arr
+    if req == "auto" and post_backend == "numpy":
+        eff_backend_out = "numpy"
+    return bias_arr, eff_backend_out
 
 
 def _build_estimator_kwargs(
@@ -151,21 +197,48 @@ def _build_estimator_kwargs(
     attn_bias,
     extra_kwargs,
 ):
-    est_kw = dict(maybe_parse_literal(extra_kwargs) or {})
+    parsed_extra = parse_optional_literal(extra_kwargs)
+    if parsed_extra is not None and not isinstance(parsed_extra, dict):
+        raise ValueError(
+            f"'estimator_kwargs' must be a dict, got {type(parsed_extra).__name__}."
+        )
+    est_kw = dict(parsed_extra or {})
 
-    hdims = maybe_parse_literal(hidden_dims)
+    hdims = parse_optional_literal(hidden_dims)
     if hdims is not None and "hidden_dims" not in est_kw:
-        est_kw["hidden_dims"] = [int(h) for h in hdims]
+        if isinstance(hdims, (bool, numpy.bool_)):
+            raise ValueError("'hidden_dims' must be an int or sequence of ints, not bool.")
+        if isinstance(hdims, (int, numpy.integer)):
+            est_kw["hidden_dims"] = [int(hdims)]
+        else:
+            hdim_list = list(hdims)
+            if any(isinstance(h, (bool, numpy.bool_)) for h in hdim_list):
+                raise ValueError("'hidden_dims' must contain ints, not bools.")
+            est_kw["hidden_dims"] = [int(h) for h in hdim_list]
 
-    if n_transforms is not None and estimator_kind in ("MAF", "NSF", "AttnMAF"):
+    n_tr = parse_optional_literal(n_transforms)
+    if n_tr is not None and estimator_kind in ("MAF", "NSF", "AttnMAF"):
         if not any(k in est_kw for k in ("n_flows", "n_blocks", "flow_blocks")):
-            est_kw["n_flows"] = int(n_transforms)
+            est_kw["n_flows"] = int(n_tr)
 
-    if n_components is not None and estimator_kind == "MDN":
-        est_kw.setdefault("n_components", int(n_components))
+    n_comp = parse_optional_literal(n_components)
+    if n_comp is not None and estimator_kind == "MDN":
+        est_kw.setdefault("n_components", int(n_comp))
 
-    if n_bins is not None and estimator_kind == "NSF":
-        est_kw.setdefault("n_bins", int(n_bins))
+    n_bins_val = parse_optional_literal(n_bins)
+    if n_bins_val is not None and estimator_kind == "NSF":
+        est_kw.setdefault("n_bins", int(n_bins_val))
+
+    if "attn_bias" in est_kw:
+        kw_bias = _validate_attn_bias_array(est_kw["attn_bias"])
+        if kw_bias is None:
+            est_kw.pop("attn_bias", None)
+        else:
+            if estimator_kind != "AttnMAF":
+                raise ValueError(
+                    f"'attn_bias' is only supported when estimator='AttnMAF', got {estimator_kind!r}."
+                )
+            est_kw["attn_bias"] = kw_bias
 
     bias_arr = _validate_attn_bias_array(attn_bias)
     if bias_arr is not None:
@@ -202,7 +275,10 @@ def _is_token_posterior(posterior):
     if isinstance(posterior, AmortizedPosterior):
         meta = posterior.training_metadata or {}
         return posterior.estimator_kind == "AttnMAF" or bool(meta.get("is_token_mode", False))
-    return bool(getattr(posterior, "is_token_mode", False))
+    return (
+        getattr(posterior, "estimator_kind", None) == "AttnMAF"
+        or bool(getattr(posterior, "is_token_mode", False))
+    )
 
 
 def _ts_title_aliases(ts, idx):
@@ -220,24 +296,30 @@ def _ts_title_aliases(ts, idx):
     return aliases
 
 
-def _extract_observation_from_data(observed_data, feature_pipeline, obs_idx, is_token_mode):
+def _extract_observation_from_data(
+    observed_data, feature_pipeline, obs_idx, is_token_mode, token_shape=None
+):
     if isinstance(observed_data, SimulationBank):
         if observed_data.features is None:
             raise ValueError("SimulationBank has features=None; cannot extract observation.")
-        feats = numpy.asarray(observed_data.features, dtype=numpy.float64)
+        feats_raw = observed_data.features
+        if getattr(feats_raw, "ndim", None) is None:
+            feats_raw = numpy.asarray(feats_raw)
+        if feats_raw.ndim < 1 or feats_raw.shape[0] == 0:
+            raise ValueError("SimulationBank features array is empty.")
         idx = int(obs_idx)
-        if idx < 0 or idx >= feats.shape[0]:
+        if idx < 0 or idx >= feats_raw.shape[0]:
             raise IndexError(
-                f"obs_idx={idx} out of range for SimulationBank with {feats.shape[0]} rows."
+                f"obs_idx={idx} out of range for SimulationBank with {feats_raw.shape[0]} rows."
             )
         vm = getattr(observed_data, "valid_mask", None)
         if vm is not None:
             vm_arr = numpy.asarray(vm, dtype=bool).ravel()
-            if vm_arr.size == feats.shape[0] and not vm_arr[idx]:
+            if vm_arr.size == feats_raw.shape[0] and not vm_arr[idx]:
                 raise ValueError(
                     f"SimulationBank row obs_idx={idx} is marked invalid in valid_mask."
                 )
-        return feats[idx]
+        return numpy.asarray(feats_raw[idx], dtype=numpy.float64)
 
     if isinstance(observed_data, TimeSeries):
         if feature_pipeline is None:
@@ -281,9 +363,30 @@ def _extract_observation_from_data(observed_data, feature_pipeline, obs_idx, is_
                 raise ValueError(
                     "InferPosterior requires 'feature_pipeline' (or posterior.feature_config) to featurize TimeSeries."
                 )
-            if len(observed_data) == 1 and getattr(feature_pipeline, "monitor_names", None) is None:
+            is_multi_mon = (
+                len(getattr(feature_pipeline, "_entries", ())) > 1
+                or getattr(feature_pipeline, "monitor_names", None) is not None
+            )
+            if not is_multi_mon:
+                if len(observed_data) == 1:
+                    return _extract_observation_from_data(
+                        observed_data[0],
+                        feature_pipeline,
+                        obs_idx,
+                        is_token_mode,
+                        token_shape=token_shape,
+                    )
+                idx = int(obs_idx)
+                if idx < 0 or idx >= len(observed_data):
+                    raise IndexError(
+                        f"obs_idx={idx} out of range for {len(observed_data)} TimeSeries items."
+                    )
                 return _extract_observation_from_data(
-                    observed_data[0], feature_pipeline, obs_idx, is_token_mode
+                    observed_data[idx],
+                    feature_pipeline,
+                    0,
+                    is_token_mode,
+                    token_shape=token_shape,
                 )
             trace_map = {}
             times_map = {}
@@ -333,8 +436,21 @@ def _extract_observation_from_data(observed_data, feature_pipeline, obs_idx, is_
                 or getattr(feature_pipeline, "monitor_names", None) is not None
             )
             if is_multi_mon:
-                trace_map = {mi: pair for mi, pair in enumerate(observed_data)}
-                feats = feature_pipeline.transform(trace_map)
+                trace_map = {}
+                fs_map = {}
+                for mi, pair in enumerate(observed_data):
+                    trace_map[mi] = pair
+                    if feature_pipeline.fs is None:
+                        t_arr = numpy.asarray(pair[0], dtype=numpy.float64).ravel()
+                        if t_arr.size >= 2:
+                            diffs = numpy.diff(t_arr)
+                            pos = diffs[diffs > 0.0]
+                            if pos.size > 0:
+                                fs_map[mi] = 1000.0 / float(numpy.median(pos))
+                eff_fs = (
+                    feature_pipeline.fs if feature_pipeline.fs is not None else (fs_map or None)
+                )
+                feats = feature_pipeline.transform(trace_map, fs=eff_fs)
                 return numpy.asarray(feats[0], dtype=numpy.float64)
             idx = int(obs_idx)
             if idx < 0 or idx >= len(observed_data):
@@ -342,31 +458,42 @@ def _extract_observation_from_data(observed_data, feature_pipeline, obs_idx, is_
                     f"obs_idx={idx} out of range for {len(observed_data)} trace tuples."
                 )
             return _extract_observation_from_data(
-                observed_data[idx], feature_pipeline, 0, is_token_mode
+                observed_data[idx],
+                feature_pipeline,
+                0,
+                is_token_mode,
+                token_shape=token_shape,
             )
 
     arr = parse_optional_array(observed_data, dtype=numpy.float64)
     if arr is None:
         raise ValueError("observed_data could not be parsed into a valid array.")
     if is_token_mode and arr.ndim == 3:
-        idx = int(obs_idx)
-        if idx < 0 or idx >= arr.shape[0]:
-            raise IndexError(
-                f"obs_idx={idx} out of range for token batch with {arr.shape[0]} rows."
-            )
-        return numpy.asarray(arr[idx], dtype=numpy.float64)
+        treat_as_token_batch = (
+            feature_pipeline is None
+            or token_shape is None
+            or arr.shape[1:] == tuple(token_shape)
+        )
+        if treat_as_token_batch:
+            idx = int(obs_idx)
+            if idx < 0 or idx >= arr.shape[0]:
+                raise IndexError(
+                    f"obs_idx={idx} out of range for token batch with {arr.shape[0]} rows."
+                )
+            return numpy.asarray(arr[idx], dtype=numpy.float64)
     if feature_pipeline is not None and (
         arr.ndim >= 3 or (arr.ndim == 2 and not is_token_mode)
     ):
-        batch_first = False if arr.ndim == 3 else None
-        feats = feature_pipeline.transform(arr, batch_first=batch_first)
         if arr.ndim == 5:
             idx = int(obs_idx)
-            if idx < 0 or idx >= feats.shape[0]:
+            if idx < 0 or idx >= arr.shape[0]:
                 raise IndexError(
-                    f"obs_idx={idx} out of range for trace batch with {feats.shape[0]} rows."
+                    f"obs_idx={idx} out of range for trace batch with {arr.shape[0]} rows."
                 )
-            return numpy.asarray(feats[idx], dtype=numpy.float64)
+            feats = feature_pipeline.transform(arr[idx:idx + 1])
+            return numpy.asarray(feats[0], dtype=numpy.float64)
+        batch_first = False if arr.ndim == 3 else None
+        feats = feature_pipeline.transform(arr, batch_first=batch_first)
         return numpy.asarray(feats[0], dtype=numpy.float64)
     return arr
 
@@ -417,6 +544,9 @@ class OnlineSimulationBank(ComponentWithViewer):
         if prior is None:
             raise ValueError("OnlineSimulationBank requires 'prior'.")
 
+        n_steps_val = parse_optional_literal(self.n_steps.value)
+        sim_len_val = parse_optional_literal(self.simulation_length.value)
+
         bank = sample_prior_predictive(
             simulator_or_net=sim_or_net,
             prior=prior,
@@ -427,25 +557,19 @@ class OnlineSimulationBank(ComponentWithViewer):
             seed=42 if self.seed.value is None else int(self.seed.value),
             noise_seed=1337 if self.noise_seed.value is None else int(self.noise_seed.value),
             n_threads=0 if self.n_threads.value is None else int(self.n_threads.value),
-            discard_invalid=(
-                True if self.discard_invalid.value is None else bool(self.discard_invalid.value)
-            ),
+            discard_invalid=parse_optional_bool(self.discard_invalid.value, default=True),
             state_abs_bound=(
                 0.0 if self.state_abs_bound.value is None else float(self.state_abs_bound.value)
             ),
-            backend='auto' if self.backend.value is None else str(self.backend.value),
-            n_steps=int(self.n_steps.value) if self.n_steps.value is not None else None,
-            simulation_length=(
-                float(self.simulation_length.value)
-                if self.simulation_length.value is not None
-                else None
-            ),
+            backend=_normalize_backend(self.backend.value),
+            n_steps=int(n_steps_val) if n_steps_val is not None else None,
+            simulation_length=float(sim_len_val) if sim_len_val is not None else None,
             monitors=_normalize_monitors(self.monitors.value),
         )
 
         self.simulation_bank.value = bank
-        self.theta.value = numpy.asarray(bank.theta)
-        self.features.value = numpy.asarray(bank.features)
+        self.theta.value = numpy.asarray(bank.theta) if bank.theta is not None else None
+        self.features.value = numpy.asarray(bank.features) if bank.features is not None else None
 
         out_dir = resolve_sbi_output_dir(self.output_dir.value, ctx)
         if out_dir is not None:
@@ -526,7 +650,7 @@ class TrainPosteriorCDE(ComponentWithViewer):
 
         est_kind = _normalize_estimator_kind(self.estimator.value or 'MAF')
         ens_size = 1 if self.ensemble_size.value is None else int(self.ensemble_size.value)
-        eff_backend = 'auto' if self.backend.value is None else str(self.backend.value)
+        eff_backend = _normalize_backend(self.backend.value)
         seed = 42 if self.seed.value is None else int(self.seed.value)
         n_threads = 0 if self.n_threads.value is None else int(self.n_threads.value)
 
@@ -540,7 +664,12 @@ class TrainPosteriorCDE(ComponentWithViewer):
             self.estimator_kwargs.value,
         )
 
-        tr_kw = dict(maybe_parse_literal(self.train_kwargs.value) or {})
+        parsed_tr_kw = parse_optional_literal(self.train_kwargs.value)
+        if parsed_tr_kw is not None and not isinstance(parsed_tr_kw, dict):
+            raise ValueError(
+                f"'train_kwargs' must be a dict, got {type(parsed_tr_kw).__name__}."
+            )
+        tr_kw = dict(parsed_tr_kw or {})
         tr_kw.setdefault("n_epochs", 200 if self.epochs.value is None else int(self.epochs.value))
         tr_kw.setdefault(
             "batch_size", 256 if self.batch_size.value is None else int(self.batch_size.value)
@@ -562,8 +691,10 @@ class TrainPosteriorCDE(ComponentWithViewer):
             )
 
             fcfg = dict(bank.feature_config or {})
-            if not fcfg and self.feature_pipeline.value is not None:
-                fcfg = self.feature_pipeline.value.to_dict()
+            if self.feature_pipeline.value is not None and "features" not in fcfg:
+                merged_fcfg = dict(self.feature_pipeline.value.to_dict())
+                merged_fcfg.update(fcfg)
+                fcfg = merged_fcfg
             resolve_attn_token_shape_kwargs(est_kind, fcfg, feat_arr, est_kw)
 
             npe = NPE(
@@ -590,13 +721,15 @@ class TrainPosteriorCDE(ComponentWithViewer):
                     "simulator_gid": bank.simulator_gid,
                     "n_sims": n_sims_meta,
                     "n_valid": int(theta_arr.shape[0]),
-                    "seed": seed,
+                    "seed": int(tr_kw["seed"]),
                     "bank_seed": int(bank_seed) if bank_seed is not None else None,
+                    "bank_gid": str(getattr(bank, "gid", "") or ""),
                 },
             )
             bank_out = bank
         else:
-            want_bank = True if self.return_bank.value is None else bool(self.return_bank.value)
+            want_bank = parse_optional_bool(self.return_bank.value, default=True)
+            sim_len_val = parse_optional_literal(self.simulation_length.value)
             res = sbi_train_online(
                 simulator_or_net=sim_or_net,
                 prior=prior,
@@ -612,11 +745,7 @@ class TrainPosteriorCDE(ComponentWithViewer):
                 n_threads=n_threads,
                 backend=eff_backend,
                 return_bank=want_bank,
-                simulation_length=(
-                    float(self.simulation_length.value)
-                    if self.simulation_length.value is not None
-                    else None
-                ),
+                simulation_length=float(sim_len_val) if sim_len_val is not None else None,
                 monitors=_normalize_monitors(self.monitors.value),
             )
             if want_bank:
@@ -675,15 +804,40 @@ class CalibratePosterior(ComponentWithViewer):
         if posterior is None:
             raise ValueError("CalibratePosterior requires 'posterior'.")
 
-        eff_backend = 'auto' if self.backend.value is None else str(self.backend.value)
+        eff_backend = _normalize_backend(self.backend.value)
         seed = 10042 if self.seed.value is None else int(self.seed.value)
         n_threads = 0 if self.n_threads.value is None else int(self.n_threads.value)
         n_post_samp = (
             200 if self.n_posterior_samples.value is None else int(self.n_posterior_samples.value)
         )
-        levels_raw = maybe_parse_literal(self.levels.value)
-        levels = [0.5, 0.9] if levels_raw is None else [float(lv) for lv in levels_raw]
-        attn_bias = _validate_runtime_attn_bias(posterior, self.attn_bias.value, eff_backend)
+        levels_raw = parse_optional_literal(self.levels.value)
+        if levels_raw is None:
+            levels = [0.5, 0.9]
+        else:
+            if not isinstance(levels_raw, (list, tuple, numpy.ndarray)):
+                raise ValueError(
+                    "CalibratePosterior 'levels' must be a list, tuple, or ndarray of floats in (0, 1), "
+                    f"got {type(levels_raw).__name__}."
+                )
+            if isinstance(levels_raw, numpy.ndarray) and levels_raw.ndim == 0:
+                raise ValueError(
+                    "CalibratePosterior 'levels' must be a 1D sequence of floats in (0, 1), not a scalar."
+                )
+            level_items = list(levels_raw)
+            if not level_items:
+                raise ValueError("CalibratePosterior 'levels' must not be empty.")
+            if any(isinstance(lv, (bool, numpy.bool_)) for lv in level_items):
+                raise ValueError(
+                    "CalibratePosterior 'levels' must contain numeric values in (0, 1), not booleans."
+                )
+            levels = [float(lv) for lv in level_items]
+            if not all(numpy.isfinite(lv) and 0.0 < lv < 1.0 for lv in levels):
+                raise ValueError(
+                    f"CalibratePosterior 'levels' entries must all be finite floats in (0, 1), got {levels}."
+                )
+        attn_bias, eff_backend = _validate_runtime_attn_bias(
+            posterior, self.attn_bias.value, eff_backend
+        )
 
         eff_prior = _resolve_prior_from_posterior(posterior, self.prior.value)
 
@@ -698,11 +852,19 @@ class CalibratePosterior(ComponentWithViewer):
         ) or {}
         eff_train_sim_seed = (
             train_meta.get("bank_seed")
-            if "bank_seed" in train_meta
+            if train_meta.get("bank_seed") is not None
             else train_meta.get("seed")
         )
+        train_bank_gid = str(train_meta.get("bank_gid") or "")
 
         if cal_bank is not None:
+            cal_bank_gid = str(getattr(cal_bank, "gid", "") or "")
+            if train_bank_gid and cal_bank_gid and cal_bank_gid == train_bank_gid:
+                LOGGER.warning(
+                    "CalibratePosterior calibration_bank has the same gid=%s as the training simulation bank; "
+                    "calibration should use independent held-out simulations.",
+                    cal_bank_gid,
+                )
             if (
                 eff_train_sim_seed is not None
                 and getattr(cal_bank, "seed", None) is not None
@@ -718,7 +880,31 @@ class CalibratePosterior(ComponentWithViewer):
             )
             if eff_prior is None and getattr(cal_bank, "prior_spec", None):
                 eff_prior = prior_from_dict(cal_bank.prior_spec)
-        elif theta_in is not None and x_in is not None:
+        elif theta_in is not None or x_in is not None:
+            if theta_in is None or x_in is None:
+                raise ValueError(
+                    "CalibratePosterior requires both 'theta_cal' and 'x_cal' when providing explicit calibration arrays."
+                )
+            if (
+                theta_in.ndim == 0
+                or x_in.ndim == 0
+                or theta_in.shape[0] == 0
+                or x_in.shape[0] == 0
+                or theta_in.size == 0
+                or x_in.size == 0
+            ):
+                raise ValueError(
+                    "CalibratePosterior 'theta_cal' and 'x_cal' must be non-empty arrays."
+                )
+            if theta_in.shape[0] != x_in.shape[0]:
+                raise ValueError(
+                    f"CalibratePosterior row count mismatch: theta_cal has {theta_in.shape[0]} rows, "
+                    f"x_cal has {x_in.shape[0]}."
+                )
+            if not (numpy.all(numpy.isfinite(theta_in)) and numpy.all(numpy.isfinite(x_in))):
+                raise ValueError(
+                    "CalibratePosterior 'theta_cal' and 'x_cal' must contain only finite entries."
+                )
             theta_cal = theta_in
             x_cal = x_in
         elif self.simulator_or_net.value is not None:
@@ -736,6 +922,9 @@ class CalibratePosterior(ComponentWithViewer):
             if pnames is None and isinstance(posterior, AmortizedPosterior) and posterior.param_names:
                 pnames = list(posterior.param_names)
             eff_fpipe = _resolve_pipeline_from_posterior(posterior, self.feature_pipeline.value)
+            sim_backend = "auto" if eff_backend.strip().lower() == "numpy" else eff_backend
+            cal_noise_seed = (seed + 1337) & 0x7FFFFFFF
+            sim_len_val = parse_optional_literal(self.simulation_length.value)
             gen_bank = sample_prior_predictive(
                 simulator_or_net=self.simulator_or_net.value,
                 prior=eff_prior,
@@ -743,13 +932,10 @@ class CalibratePosterior(ComponentWithViewer):
                 feature_pipeline=eff_fpipe,
                 n_sims=100 if self.n_calibration.value is None else int(self.n_calibration.value),
                 seed=seed,
+                noise_seed=cal_noise_seed,
                 n_threads=n_threads,
-                backend=eff_backend,
-                simulation_length=(
-                    float(self.simulation_length.value)
-                    if self.simulation_length.value is not None
-                    else None
-                ),
+                backend=sim_backend,
+                simulation_length=float(sim_len_val) if sim_len_val is not None else None,
                 monitors=_normalize_monitors(self.monitors.value),
             )
             theta_cal, x_cal = _extract_valid_bank_arrays(
@@ -822,6 +1008,16 @@ class InferPosterior(ComponentWithViewer):
             raise ValueError(f"obs_idx must be non-negative, got {obs_idx}.")
         is_tok = _is_token_posterior(posterior)
 
+        token_shape = None
+        if isinstance(posterior, AmortizedPosterior) and posterior.feature_config:
+            ts_cfg = posterior.feature_config.get("token_shape")
+            if isinstance(ts_cfg, (list, tuple)) and len(ts_cfg) == 2:
+                token_shape = (int(ts_cfg[0]), int(ts_cfg[1]))
+        elif getattr(posterior, "token_shape", None) is not None:
+            ts_cfg = posterior.token_shape
+            if isinstance(ts_cfg, (list, tuple)) and len(ts_cfg) == 2:
+                token_shape = (int(ts_cfg[0]), int(ts_cfg[1]))
+
         x_obs_arr = parse_optional_array(self.x_obs.value, dtype=numpy.float64)
         if x_obs_arr is not None:
             if (not is_tok and x_obs_arr.ndim == 2) or (is_tok and x_obs_arr.ndim == 3):
@@ -833,20 +1029,46 @@ class InferPosterior(ComponentWithViewer):
         elif self.observed_data.value is not None:
             eff_fpipe = _resolve_pipeline_from_posterior(posterior, self.feature_pipeline.value)
             x_obs_arr = _extract_observation_from_data(
-                self.observed_data.value, eff_fpipe, obs_idx, is_tok
+                self.observed_data.value,
+                eff_fpipe,
+                obs_idx,
+                is_tok,
+                token_shape=token_shape,
             )
         else:
             raise ValueError("InferPosterior requires either 'x_obs' or 'observed_data'.")
 
-        eff_backend = 'auto' if self.backend.value is None else str(self.backend.value)
-        attn_bias = _validate_runtime_attn_bias(posterior, self.attn_bias.value, eff_backend)
+        x_obs_arr = numpy.asarray(x_obs_arr, dtype=numpy.float64)
+        if x_obs_arr.size == 0:
+            raise ValueError("InferPosterior observation 'x_obs' must not be empty.")
+        if not numpy.all(numpy.isfinite(x_obs_arr)):
+            raise ValueError("InferPosterior observation 'x_obs' must contain only finite entries.")
+
+        tt_arr = parse_optional_array(self.true_theta.value, dtype=numpy.float64)
+        tt_vec = None
+        if tt_arr is not None and tt_arr.size > 0:
+            if tt_arr.ndim == 2:
+                if obs_idx >= tt_arr.shape[0]:
+                    raise IndexError(
+                        f"obs_idx={obs_idx} out of range for true_theta with {tt_arr.shape[0]} rows."
+                    )
+                tt_vec = tt_arr[obs_idx].reshape(-1)
+            elif tt_arr.ndim <= 1:
+                tt_vec = tt_arr.reshape(-1)
+            else:
+                raise ValueError(
+                    f"InferPosterior 'true_theta' must be 1D or 2D, got shape {tt_arr.shape}."
+                )
+            if not numpy.all(numpy.isfinite(tt_vec)):
+                raise ValueError("InferPosterior 'true_theta' must contain only finite entries.")
+
+        eff_backend = _normalize_backend(self.backend.value)
+        attn_bias, eff_backend = _validate_runtime_attn_bias(
+            posterior, self.attn_bias.value, eff_backend
+        )
         n_samples = 4000 if self.n_samples.value is None else int(self.n_samples.value)
         seed = 0 if self.seed.value is None else int(self.seed.value)
-        comp_as = (
-            True
-            if self.compute_active_subspace.value is None
-            else bool(self.compute_active_subspace.value)
-        )
+        comp_as = parse_optional_bool(self.compute_active_subspace.value, default=True)
 
         result = infer_posterior(
             posterior=posterior,
@@ -859,16 +1081,23 @@ class InferPosterior(ComponentWithViewer):
         )
 
         self.posterior_result.value = result
-        self.samples.value = numpy.asarray(result.samples, dtype=numpy.float64)
-        self.map_estimate.value = numpy.asarray(result.map_estimate, dtype=numpy.float64)
+        self.samples.value = (
+            numpy.asarray(result.samples, dtype=numpy.float64)
+            if result.samples is not None
+            else None
+        )
+        self.map_estimate.value = (
+            numpy.asarray(result.map_estimate, dtype=numpy.float64)
+            if result.map_estimate is not None
+            else None
+        )
 
         out_dir = resolve_sbi_output_dir(self.output_dir.value, ctx)
         if out_dir is not None:
             result.save(os.path.join(out_dir, "posterior_result.npz"))
             true_theta_path = os.path.join(out_dir, "true_theta.npy")
-            tt_arr = parse_optional_array(self.true_theta.value, dtype=numpy.float64)
-            if tt_arr is not None and tt_arr.size > 0:
-                numpy.save(true_theta_path, tt_arr.ravel())
+            if tt_vec is not None:
+                numpy.save(true_theta_path, tt_vec)
             elif os.path.exists(true_theta_path):
                 os.remove(true_theta_path)
 

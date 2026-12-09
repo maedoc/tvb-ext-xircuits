@@ -5,6 +5,7 @@
 # (c) 2022-2026, TVB Widgets Team
 #
 
+import copy
 from typing import Union
 
 import numpy
@@ -34,7 +35,6 @@ def _coerce_mode_map_for_inter_projection(mode_map_arr):
             raise ValueError(
                 "InterProjection.mode_map requires integer-valued entries when using TVB's integer NArray trait."
             )
-        return numpy.ascontiguousarray(mode_map_arr.astype(target_dtype))
     return numpy.ascontiguousarray(mode_map_arr.astype(target_dtype))
 
 
@@ -70,6 +70,8 @@ class MosaicIntraProjection(Component):
         weights = to_csr_matrix(self.weights.value, name="weights")
         lengths = to_csr_matrix(self.lengths.value, name="lengths")
         scale = 1.0 if self.scale.value is None else float(self.scale.value)
+        if not numpy.isfinite(scale):
+            raise ValueError(f"MosaicIntraProjection 'scale' must be finite, got {scale}.")
         target_scales = parse_1d_float_array(self.target_scales.value, name="target_scales")
 
         kwargs = {"scale": scale}
@@ -95,11 +97,21 @@ class MosaicIntraProjection(Component):
         if target_scales is not None:
             kwargs["target_scales"] = target_scales
         if self.cv.value is not None:
-            kwargs["cv"] = float(self.cv.value)
+            cv_val = float(self.cv.value)
+            if not numpy.isfinite(cv_val) or cv_val <= 0.0:
+                raise ValueError(
+                    f"MosaicIntraProjection 'cv' must be positive and finite, got {cv_val}."
+                )
+            kwargs["cv"] = cv_val
         if self.dt.value is not None:
-            kwargs["dt"] = float(self.dt.value)
+            dt_val = float(self.dt.value)
+            if not numpy.isfinite(dt_val) or dt_val <= 0.0:
+                raise ValueError(
+                    f"MosaicIntraProjection 'dt' must be positive and finite, got {dt_val}."
+                )
+            kwargs["dt"] = dt_val
         if self.cfun.value is not None:
-            kwargs["cfun"] = self.cfun.value
+            kwargs["cfun"] = copy.deepcopy(self.cfun.value)
 
         proj = IntraProjection(**kwargs)
         if pending_src is not None:
@@ -160,6 +172,8 @@ class MosaicInterProjection(Component):
         weights = to_csr_matrix(self.weights.value, name="weights")
         lengths = to_csr_matrix(self.lengths.value, name="lengths")
         scale = 1.0 if self.scale.value is None else float(self.scale.value)
+        if not numpy.isfinite(scale):
+            raise ValueError(f"MosaicInterProjection 'scale' must be finite, got {scale}.")
         target_scales = parse_1d_float_array(self.target_scales.value, name="target_scales")
 
         dt_val = self.dt.value
@@ -193,11 +207,21 @@ class MosaicInterProjection(Component):
         if target_scales is not None:
             kwargs["target_scales"] = target_scales
         if self.cv.value is not None:
-            kwargs["cv"] = float(self.cv.value)
+            cv_val = float(self.cv.value)
+            if not numpy.isfinite(cv_val) or cv_val <= 0.0:
+                raise ValueError(
+                    f"MosaicInterProjection 'cv' must be positive and finite, got {cv_val}."
+                )
+            kwargs["cv"] = cv_val
         if dt_val is not None:
-            kwargs["dt"] = float(dt_val)
+            dt_val = float(dt_val)
+            if not numpy.isfinite(dt_val) or dt_val <= 0.0:
+                raise ValueError(
+                    f"MosaicInterProjection 'dt' must be positive and finite, got {dt_val}."
+                )
+            kwargs["dt"] = dt_val
         if self.cfun.value is not None:
-            kwargs["cfun"] = self.cfun.value
+            kwargs["cfun"] = copy.deepcopy(self.cfun.value)
 
         proj = InterProjection(**kwargs)
         self.interProjection.value = proj

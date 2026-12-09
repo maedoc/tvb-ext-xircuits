@@ -24,7 +24,13 @@ from tvb.simulator.mosaic.cvar_utils import (
 from xai_components.base import Component, InArg, InCompArg, OutArg, xai_component
 from xai_components.utils import print_component_summary
 
-from ._helpers import chain_list, maybe_parse_literal, to_csr_matrix
+from ._helpers import (
+    chain_list,
+    coerce_int_cvar_array,
+    is_none_like,
+    maybe_parse_literal,
+    to_csr_matrix,
+)
 
 
 def _resolve_pending_intra_cvars(proj, model):
@@ -49,11 +55,16 @@ def _resolve_pending_intra_cvars(proj, model):
 def _attach_stimulus_item(subnet, item):
     """Safely attach a stimulus entry (``Stim``, dict, tuple, or pattern) to ``subnet``."""
     if isinstance(item, Stim):
-        stim_copy = copy.deepcopy(item)
+        memo = (
+            {id(item.target): subnet}
+            if item.target is not None
+            else {}
+        )
+        stim_copy = copy.deepcopy(item, memo)
         if stim_copy.target is not subnet:
             stim_copy.target = subnet
         if isinstance(subnet.stimuli, tuple):
-            subnet.stimuli = []
+            subnet.stimuli = list(subnet.stimuli)
         subnet.stimuli.append(stim_copy)
         return
 
@@ -67,7 +78,7 @@ def _attach_stimulus_item(subnet, item):
         kwargs = {"projection_scale": scale}
         if weights is not None:
             kwargs["weights"] = weights
-        subnet.add_stimulus(stimulus=pattern, stimulus_cvar=cvar, **kwargs)
+        subnet.add_stimulus(stimulus=copy.deepcopy(pattern), stimulus_cvar=cvar, **kwargs)
         return
 
     if isinstance(item, (tuple, list)):
@@ -86,11 +97,11 @@ def _attach_stimulus_item(subnet, item):
         kwargs = {"projection_scale": scale}
         if weights is not None:
             kwargs["weights"] = to_csr_matrix(weights, name="stimulus weights")
-        subnet.add_stimulus(stimulus=pattern, stimulus_cvar=cvar, **kwargs)
+        subnet.add_stimulus(stimulus=copy.deepcopy(pattern), stimulus_cvar=cvar, **kwargs)
         return
 
     if isinstance(item, SpatioTemporalPattern):
-        subnet.add_stimulus(stimulus=item, stimulus_cvar=0, projection_scale=1.0)
+        subnet.add_stimulus(stimulus=copy.deepcopy(item), stimulus_cvar=0, projection_scale=1.0)
         return
 
     raise TypeError(
@@ -137,7 +148,7 @@ class MosaicSubnetwork(Component):
         self.done = False
         self.next = None
         self.name.value = 'subnet_0'
-        self.nnodes.value = 1
+        self.nnodes.value = None
 
     def execute(self, ctx) -> None:
         model = self.model.value
@@ -155,15 +166,26 @@ class MosaicSubnetwork(Component):
 
         node_indices_raw = self.node_indices.value
         node_indices = None
-        if node_indices_raw is not None:
+        if not is_none_like(node_indices_raw):
             parsed_idx = maybe_parse_literal(node_indices_raw)
-            node_indices = numpy.asarray(parsed_idx, dtype=numpy.int_).reshape(-1)
+            if parsed_idx is not None:
+                node_indices = coerce_int_cvar_array(parsed_idx, name="node_indices")
+                if numpy.any(node_indices < 0):
+                    raise ValueError(
+                        "MosaicSubnetwork 'node_indices' must contain non-negative integers."
+                    )
 
         raw_nnodes = self.nnodes.value
         if raw_nnodes is None:
             nnodes = int(len(node_indices)) if node_indices is not None else 1
         else:
+            if isinstance(raw_nnodes, (bool, numpy.bool_)):
+                raise TypeError("MosaicSubnetwork 'nnodes' cannot be a boolean.")
             nnodes = int(raw_nnodes)
+            if node_indices is not None and nnodes != len(node_indices):
+                raise ValueError(
+                    f"MosaicSubnetwork 'nnodes' ({nnodes}) does not match len(node_indices) ({len(node_indices)})."
+                )
         if nnodes <= 0:
             raise ValueError(f"MosaicSubnetwork 'nnodes' must be positive, got {nnodes}.")
 
@@ -206,7 +228,7 @@ class MosaicSubnetwork(Component):
             for mon in mon_items:
                 if isinstance(mon, Recorder):
                     if isinstance(sn.monitors, tuple):
-                        sn.monitors = []
+                        sn.monitors = list(sn.monitors)
                     sn.monitors.append(copy.deepcopy(mon))
                 elif isinstance(mon, Monitor):
                     sn.add_monitor(copy.deepcopy(mon))

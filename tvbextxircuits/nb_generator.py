@@ -15,7 +15,7 @@ from tvb.simulator.models.oscillator import Generic2dOscillator
 
 import tvbextxircuits.utils as _tvb_utils
 from xai_components.base_tvb import ComponentWithWidget, ComponentWithViewer
-from xai_components.xai_tvb_sbi._common import normalize_xircuits_stem, strip_literal_quotes
+from xai_components.utils import normalize_xircuits_stem, strip_literal_quotes
 
 from xai_components.logger.builder import get_logger
 from pathlib import Path
@@ -533,18 +533,27 @@ class SimulationBankSbiNotebookGenerator(_SbiArtifactNotebookGenerator):
             "    p_names = list(bank.param_names or [])\n"
             "    if theta_valid.ndim == 2 and theta_valid.shape[0] > 0 and theta_valid.shape[1] > 0:\n"
             "        dim = theta_valid.shape[1]\n"
-            "        fig, axes = plt.subplots(1, dim + 1, figsize=(3.6 * (dim + 1), 3.2), squeeze=False)\n"
+            "        n_panels = dim + 1\n"
+            "        if n_panels <= 6:\n"
+            "            nrows, ncols = 1, n_panels\n"
+            "        else:\n"
+            "            ncols = 4\n"
+            "            nrows = int(np.ceil(n_panels / ncols))\n"
+            "        fig, axes = plt.subplots(nrows, ncols, figsize=(3.6 * ncols, 3.2 * nrows), squeeze=False)\n"
+            "        axes_flat = axes.ravel()\n"
             "        for d in range(dim):\n"
-            "            ax = axes[0, d]\n"
+            "            ax = axes_flat[d]\n"
             "            col = theta_valid[:, d]\n"
             "            col = col[np.isfinite(col)]\n"
             "            if col.size > 0:\n"
             "                ax.hist(col, bins=min(25, max(5, col.size // 3)), color='C0', alpha=0.8, edgecolor='k', lw=0.4)\n"
             "            ax.set_title(p_names[d] if d < len(p_names) else f'theta_{d}')\n"
             "            ax.set_ylabel('Count')\n"
-            "        ax_mask = axes[0, dim]\n"
+            "        ax_mask = axes_flat[dim]\n"
             "        ax_mask.bar(['Valid', 'Invalid'], [n_val, n_inv], color=['C2', 'C3'], alpha=0.85)\n"
             "        ax_mask.set_title('Simulation Validity')\n"
+            "        for idx in range(n_panels, axes_flat.size):\n"
+            "            axes_flat[idx].set_visible(False)\n"
             "        fig.tight_layout()\n"
             "    else:\n"
             "        print('No parameter samples available to plot.')\n\n"
@@ -697,11 +706,14 @@ class CalibrationReportNotebookGenerator(_SbiArtifactNotebookGenerator):
             "    ranks = np.asarray(report.sbc_ranks) if getattr(report, 'sbc_ranks', None) is not None else np.empty((0,))\n"
             "    if ranks.size > 0:\n"
             "        calibration_plot(report)\n"
-            "        if int(report.n_posterior_samples or 0) > 0:\n"
-            "            nb = min(20, max(5, int((report.n_calibration or 10) // 10) or 10))\n"
+            "        n_post = int(report.n_posterior_samples or 0)\n"
+            "        if n_post > 0:\n"
+            "            n_cal = int(report.n_calibration or 0)\n"
+            "            nb = min(20, max(5, n_cal // 10 if n_cal > 0 else 10))\n"
+            "            nb = min(nb, max(1, n_post))\n"
             "            sbc_histogram(\n"
             "                ranks,\n"
-            "                n_posterior_samples=int(report.n_posterior_samples),\n"
+            "                n_posterior_samples=n_post,\n"
             "                n_bins=nb,\n"
             "                plot=True,\n"
             "                param_names=list(report.param_names or []) or None,\n"

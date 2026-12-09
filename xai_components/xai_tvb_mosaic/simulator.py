@@ -13,7 +13,7 @@ import numpy
 from tvb.datatypes.connectivity import Connectivity
 from tvb.datatypes.time_series import TimeSeries, TimeSeriesRegion
 from tvb.simulator.backend.mosaic_common import SweepResult
-from tvb.simulator.monitors import Bold, Monitor, Raw, SubSample, TemporalAverage
+from tvb.simulator.monitors import Bold, Monitor, ProgressLogger, Raw, SubSample, TemporalAverage
 from tvb.simulator.mosaic import NetworkSet
 from tvb.simulator.mosaic import Simulator as TVBMosaicSimulator
 
@@ -21,7 +21,7 @@ from xai_components.base import Component, InArg, InCompArg, OutArg, xai_compone
 from xai_components.logger.builder import get_logger
 from xai_components.utils import print_component_summary
 
-from ._helpers import maybe_parse_literal
+from ._helpers import is_none_like, maybe_parse_literal
 
 LOGGER = get_logger(__name__)
 
@@ -57,8 +57,23 @@ def _reseed_subnet_noise(net_obj, base_seed, sweep_idx):
         noise = getattr(scheme, "noise", None)
         if noise is not None and hasattr(noise, "random_stream"):
             noise.random_stream = numpy.random.RandomState(
-                int(base_seed) + int(sweep_idx) * 7919 + sn_idx
+                (int(base_seed) + int(sweep_idx) * 7919 + sn_idx) & 0xFFFFFFFF
             )
+
+
+def _compute_eff_fs(fp_kw, times_ref, mon_kind, bold_period, min_dt, mon_period):
+    """Determine effective sampling frequency (Hz), guarding against non-positive dt."""
+    if "fs" in fp_kw:
+        return float(fp_kw.pop("fs"))
+    if times_ref is not None and len(times_ref) >= 2:
+        dt_med = float(numpy.median(numpy.diff(times_ref)))
+        if math.isfinite(dt_med) and dt_med > 0.0:
+            return 1000.0 / dt_med
+    if mon_kind == "bold":
+        return 1000.0 / float(bold_period if bold_period is not None else 2000.0)
+    if mon_kind == "raw":
+        return 1000.0 / float(min_dt)
+    return 1000.0 / (float(max(1, int(mon_period))) * float(min_dt))
 
 
 def _run_python_sweep_fallback(
@@ -77,16 +92,16 @@ def _run_python_sweep_fallback(
     shared_noise=False,
 ):
     from tvb.inference.npe import _apply_mosaic_overrides
-    from tvb.simulator.backend.cpp import features as feat_mod
 
     params = {
         str(k): numpy.asarray(maybe_parse_literal(v), dtype=numpy.float32)
         for k, v in sweeps_dict.items()
     }
+    for name, values in params.items():
+        if values.ndim != 1 or values.size == 0:
+            kind = "grid" if grid else "sweep"
+            raise ValueError(f"{kind} parameter {name!r} must be a nonempty 1-D array")
     if grid:
-        for name, values in params.items():
-            if values.ndim != 1 or values.size == 0:
-                raise ValueError(f"grid parameter {name!r} must be a nonempty 1-D array")
         params = dict(
             zip(
                 params,
@@ -97,9 +112,6 @@ def _run_python_sweep_fallback(
         lengths = {len(v) for v in params.values()}
         if len(lengths) != 1:
             raise ValueError("All sweep parameter arrays must have the same length when grid=False.")
-        for name, values in params.items():
-            if values.ndim != 1 or values.size == 0:
-                raise ValueError(f"sweep parameter {name!r} must be a nonempty 1-D array")
 
     param_keys = list(params.keys())
     cols = [params[k] for k in param_keys]
@@ -114,7 +126,14 @@ def _run_python_sweep_fallback(
     sim_len = float(eff_nstep) * min_dt
     mon_kind = str(monitor or "tavg").strip().lower()
     want_traces = bool(retain_traces) and mon_kind not in ("none", "features")
-    feat_list = ([features] if isinstance(features, str) else list(features)) if features else []
+    if features is None:
+        feat_list = []
+    elif isinstance(features, str):
+        feat_list = [features]
+    elif callable(features):
+        feat_list = [features]
+    else:
+        feat_list = list(features)
 
     times_ref = None
     merged_rows = []
@@ -137,7 +156,11 @@ def _run_python_sweep_fallback(
             rng_mode="numpy",
         )
         sim_i.configure()
-        row_seed = (int(seed) if shared_noise else int(seed) + i) if seed is not None else None
+        row_seed = (
+            ((int(seed) if shared_noise else int(seed) + i) & 0xFFFFFFFF)
+            if seed is not None
+            else None
+        )
         out_i = sim_i.run(random_state=row_seed)
         if mons_i:
             t_i, d_i = out_i[0]
@@ -169,55 +192,60 @@ def _run_python_sweep_fallback(
             for sn in net.subnets:
                 nv = len(sn.model.variables_of_interest)
                 nn = int(sn.nnodes)
+                nm = int(getattr(sn.model, "number_of_modes", None) or merged_arr.shape[4])
                 tavg_dict[sn.name] = merged_arr[
-                    :, :, voi_off : voi_off + nv, node_off : node_off + nn, :
+                    :, :, voi_off : voi_off + nv, node_off : node_off + nn, :nm
                 ]
                 voi_off += nv
                 node_off += nn
 
     online_features = None
     if feat_list and tavg_dict:
-        fp_kw = dict(feature_params) if feature_params is not None else {}
-        if "fs" in fp_kw:
-            eff_fs = float(fp_kw.pop("fs"))
-        elif times_ref is not None and times_ref.size >= 2:
-            eff_fs = 1000.0 / float(numpy.median(numpy.diff(times_ref)))
-        elif mon_kind == "bold":
-            eff_fs = 1000.0 / float(bold_period if bold_period is not None else 2000.0)
-        elif mon_kind == "raw":
-            eff_fs = 1000.0 / float(min_dt)
-        else:
-            eff_fs = 1000.0 / (float(max(1, int(monitor_period))) * min_dt)
-
         str_feats = [f for f in feat_list if isinstance(f, str)]
-        call_feats = [f for f in feat_list if not isinstance(f, str)]
-        online_features = {}
-        for sname, sn_arr in tavg_dict.items():
-            sn_feats = {}
-            for fn in str_feats:
-                rows_f = []
-                for si in range(n_sweeps):
-                    pairs = feat_mod.compute_features(
-                        sn_arr[si], [fn], use_cpp=False, fs=eff_fs, times_ms=times_ref, **fp_kw
-                    )
-                    rows_f.append(numpy.asarray(pairs[0][1], dtype=numpy.float64))
-                sn_feats[fn] = numpy.stack(rows_f, axis=0)
-            for fn in call_feats:
-                n_voi = int(sn_arr.shape[2])
-                rows_f = []
-                for si in range(n_sweeps):
-                    voi_rows = []
-                    for vi in range(n_voi):
-                        ts_cur = (
-                            sn_arr[si, :, vi, :, 0]
-                            if sn_arr.shape[-1] == 1
-                            else sn_arr[si, :, vi, :, :]
+        call_feats = (
+            [f for f in feat_list if not isinstance(f, str)]
+            if not want_traces
+            else []
+        )
+        if str_feats or call_feats:
+            from tvb.simulator.backend.cpp import features as feat_mod
+
+            fp_kw = dict(feature_params) if feature_params is not None else {}
+            eff_fs = _compute_eff_fs(
+                fp_kw, times_ref, mon_kind, bold_period, min_dt, monitor_period
+            )
+            online_features = {}
+            for sname, sn_arr in tavg_dict.items():
+                sn_feats = {}
+                for fn in str_feats:
+                    rows_f = []
+                    for si in range(n_sweeps):
+                        pairs = feat_mod.compute_features(
+                            sn_arr[si],
+                            [fn],
+                            use_cpp=False,
+                            fs=eff_fs,
+                            times_ms=times_ref,
+                            **fp_kw,
                         )
-                        val = feat_mod.compute_feature(ts_cur, fn, fs=eff_fs, **fp_kw)
-                        voi_rows.append(numpy.asarray(val, dtype=numpy.float64))
-                    rows_f.append(numpy.stack(voi_rows, axis=0))
-                sn_feats[fn] = numpy.stack(rows_f, axis=0)
-            online_features[sname] = sn_feats
+                        rows_f.append(numpy.asarray(pairs[0][1], dtype=numpy.float64))
+                    sn_feats[fn] = numpy.stack(rows_f, axis=0)
+                for fn in call_feats:
+                    n_voi = int(sn_arr.shape[2])
+                    rows_f = []
+                    for si in range(n_sweeps):
+                        voi_rows = []
+                        for vi in range(n_voi):
+                            ts_cur = (
+                                sn_arr[si, :, vi, :, 0]
+                                if sn_arr.shape[-1] == 1
+                                else sn_arr[si, :, vi, :, :]
+                            )
+                            val = feat_mod.compute_feature(ts_cur, fn, fs=eff_fs, **fp_kw)
+                            voi_rows.append(numpy.asarray(val, dtype=numpy.float64))
+                        rows_f.append(numpy.stack(voi_rows, axis=0))
+                    sn_feats[fn] = numpy.stack(rows_f, axis=0)
+                online_features[sname] = sn_feats
 
     return SweepResult(
         tavg=(tavg_dict if want_traces else {}),
@@ -273,6 +301,10 @@ class MosaicSimulator(Component):
         sim_len = (
             100.0 if self.simulation_length.value is None else float(self.simulation_length.value)
         )
+        if not math.isfinite(sim_len) or sim_len <= 0.0:
+            raise ValueError(
+                f"MosaicSimulator 'simulation_length' must be positive and finite, got {sim_len}."
+            )
 
         raw_backend = (
             "auto" if self.backend.value is None else str(self.backend.value).strip().lower()
@@ -290,14 +322,24 @@ class MosaicSimulator(Component):
         else:
             eff_rng = raw_rng
 
+        net_copy = copy.deepcopy(net)
+        eff_monitors = [copy.deepcopy(m) for m in eff_monitors]
+
         sim = TVBMosaicSimulator(
-            nets=net,
+            nets=net_copy,
             monitors=eff_monitors,
             simulation_length=sim_len,
             backend=eff_backend,
             rng_mode=eff_rng,
         )
         sim.configure()
+        for mon in sim.monitors:
+            if isinstance(mon, ProgressLogger):
+                dt_val = float(getattr(mon, "dt", None) or getattr(sim, "_dt0", 0.1))
+                if not hasattr(mon, "_dt"):
+                    mon._dt = dt_val
+                if not hasattr(mon, "_istep"):
+                    mon._istep = max(1, int(round(float(mon.period) / dt_val)))
         self.simulator.value = sim
         print_component_summary(sim)
 
@@ -320,9 +362,19 @@ class MosaicSimulator(Component):
             )
 
         ts_list = []
-        for mon, (times, data) in zip(sim.monitors, raw_results):
+        for mon, item in zip(sim.monitors, raw_results):
+            if item is None:
+                continue
+            times, data = item
             times_arr = numpy.asarray(times, dtype=numpy.float64)
             data_arr = numpy.asarray(data, dtype=numpy.float64)
+            if data_arr.size == 0 or data_arr.ndim < 4:
+                LOGGER.warning(
+                    "Skipping TimeSeries construction for monitor %s: empty or <4D data with shape %s.",
+                    type(mon).__name__,
+                    data_arr.shape,
+                )
+                continue
             period = getattr(mon, "period", None)
             if period is None or float(period) <= 0.0:
                 period = (
@@ -408,6 +460,8 @@ class MosaicSweep(Component):
             raise ValueError("MosaicSweep requires a non-empty 'sweeps' dictionary.")
 
         min_dt = min(float(sn.scheme.dt) for sn in net.subnets)
+        if not math.isfinite(min_dt) or min_dt <= 0.0:
+            raise ValueError(f"MosaicSweep requires positive finite subnetwork dt, got {min_dt}.")
         raw_nstep = 0 if self.nstep.value is None else int(self.nstep.value)
         if raw_nstep > 0:
             eff_nstep = raw_nstep
@@ -417,18 +471,28 @@ class MosaicSweep(Component):
                 if self.simulation_length.value is None
                 else float(self.simulation_length.value)
             )
+            if not math.isfinite(sim_len) or sim_len <= 0.0:
+                raise ValueError(
+                    f"MosaicSweep 'simulation_length' must be positive and finite when nstep <= 0, got {sim_len}."
+                )
             eff_nstep = max(1, int(math.ceil(sim_len / min_dt)))
 
         grid = bool(self.grid.value)
         mon = "tavg" if self.monitor.value is None else str(self.monitor.value)
         mon_period = 1 if self.monitor_period.value is None else int(self.monitor_period.value)
+        if mon_period < 1:
+            raise ValueError(f"MosaicSweep 'monitor_period' must be >= 1, got {mon_period}.")
         bold_period = (
             float(self.bold_period.value) if self.bold_period.value is not None else None
         )
+        if bold_period is not None and (not math.isfinite(bold_period) or bold_period <= 0.0):
+            raise ValueError(
+                f"MosaicSweep 'bold_period' must be positive and finite, got {bold_period}."
+            )
         raw_feats = self.features.value
         if isinstance(raw_feats, str):
             text = raw_feats.strip()
-            if not text or text == "None":
+            if not text or text.strip("'\"") in ("", "None"):
                 feat_list = None
             elif text.startswith(("[", "(")):
                 parsed_feats = maybe_parse_literal(text)
@@ -439,13 +503,25 @@ class MosaicSweep(Component):
                 )
             else:
                 feat_list = [text]
+        elif callable(raw_feats):
+            feat_list = [raw_feats]
         elif raw_feats is not None:
             feat_list = list(raw_feats)
         else:
             feat_list = None
         if feat_list is not None and len(feat_list) == 0:
             feat_list = None
-        feat_params = maybe_parse_literal(self.feature_params.value)
+
+        raw_feat_params = self.feature_params.value
+        if is_none_like(raw_feat_params):
+            feat_params = None
+        else:
+            feat_params = maybe_parse_literal(raw_feat_params)
+            if feat_params is not None and not isinstance(feat_params, dict):
+                raise TypeError(
+                    f"MosaicSweep 'feature_params' must be a dict or None, got {type(feat_params).__name__}."
+                )
+
         retain_traces = (
             True if self.retain_traces.value is None else bool(self.retain_traces.value)
         )
@@ -457,23 +533,44 @@ class MosaicSweep(Component):
             str(k): numpy.asarray(maybe_parse_literal(v)) for k, v in sweeps_raw.items()
         }
 
+        if (
+            feat_list
+            and isinstance(feat_params, dict)
+            and feat_params.get("indices")
+            and (not retain_traces or str(mon).strip().lower() in ("none", "features"))
+        ):
+            raise ValueError(
+                "MosaicSweep feature_params['indices'] requires retained traces (set retain_traces=True with a trace monitor)."
+            )
+
+        sweep_kwargs = {
+            "grid": grid,
+            "monitor": mon,
+            "monitor_period": mon_period,
+            "bold_period": bold_period,
+            "features": feat_list,
+            "feature_params": feat_params,
+            "retain_traces": retain_traces,
+            "workers": workers,
+            "seed": seed,
+            "shared_noise": shared_noise,
+        }
+        reserved_keys = set(sweep_kwargs) | {"net", "nstep"}
+        colliding = sorted(k for k in sweeps_norm if k in reserved_keys)
+        if colliding:
+            raise ValueError(
+                f"MosaicSweep 'sweeps' contains reserved parameter key(s): {', '.join(colliding)}."
+            )
+
         try:
             from tvb.simulator.backend.cpp import notebook as nb
 
-            sweep_kwargs = {
-                "grid": grid,
-                "monitor": mon,
-                "monitor_period": mon_period,
-                "bold_period": bold_period,
-                "features": feat_list,
-                "feature_params": feat_params,
-                "retain_traces": retain_traces,
-                "workers": workers,
-                "seed": seed,
-                "shared_noise": shared_noise,
-            }
             res = nb.sweep(net, eff_nstep, **sweep_kwargs, **sweeps_norm)
-        except ImportError:
+        except ImportError as exc:
+            LOGGER.warning(
+                "C++ sweep backend unavailable (%s); falling back to Python sweep runner.",
+                exc,
+            )
             res = _run_python_sweep_fallback(
                 net,
                 sweeps_norm,
@@ -495,16 +592,9 @@ class MosaicSweep(Component):
         if feat_list:
             kw = dict(feat_params) if feat_params is not None else {}
             mon_kind = str(mon).strip().lower()
-            if "fs" in kw:
-                eff_fs = float(kw.pop("fs"))
-            elif getattr(res, "times", None) is not None and len(res.times) >= 2:
-                eff_fs = 1000.0 / float(numpy.median(numpy.diff(res.times)))
-            elif mon_kind == "bold":
-                eff_fs = 1000.0 / float(bold_period if bold_period is not None else 2000.0)
-            elif mon_kind == "raw":
-                eff_fs = 1000.0 / float(min_dt)
-            else:
-                eff_fs = 1000.0 / (float(max(1, mon_period)) * float(min_dt))
+            eff_fs = _compute_eff_fs(
+                kw, getattr(res, "times", None), mon_kind, bold_period, min_dt, mon_period
+            )
 
             has_traces = bool(getattr(res, "tavg", None)) or (getattr(res, "merged_tavg", None) is not None)
             has_online = bool(getattr(res, "online_features", None))
@@ -529,42 +619,65 @@ class MosaicSweep(Component):
             if not has_traces and not has_online:
                 LOGGER.warning("Sweep produced no traces or online features; setting features_table=None.")
                 self.features_table.value = None
-            elif (not has_traces and has_online) or (
-                all_online and all(isinstance(f, str) for f in feat_list)
-            ):
-                # Online features already incorporated feature_params; avoid passing custom-ext keys
-                # which cause SweepResult.features(...) to bypass online_features and index empty traces.
-                online_kw = {k: kw[k] for k in ("svar", "order") if k in kw}
-                if len(net.subnets) > 1:
-                    self.features_table.value = {
-                        sn.name: res.features(feat_list, subnet=sn.name, fs=eff_fs, **online_kw)
-                        for sn in net.subnets
-                    }
-                else:
-                    sname0 = net.subnets[0].name
-                    self.features_table.value = res.features(
-                        feat_list,
-                        subnet=(sname0 if sname0 in res.online_features else None),
-                        fs=eff_fs,
-                        **online_kw,
-                    )
             else:
-                offline_kw = dict(kw)
-                if getattr(res, "times", None) is not None and "times_ms" not in offline_kw:
-                    offline_kw["times_ms"] = res.times
-                if len(net.subnets) > 1:
-                    self.features_table.value = {
-                        sn.name: res.features(feat_list, subnet=sn.name, fs=eff_fs, **offline_kw)
-                        for sn in net.subnets
-                    }
+                if not has_traces:
+                    if kw.get("indices"):
+                        raise ValueError(
+                            "MosaicSweep feature_params['indices'] requires retained traces (set retain_traces=True)."
+                        )
+                    if not all_online:
+                        raise ValueError(
+                            "MosaicSweep requested features that are unavailable in online_features without retained traces (set retain_traces=True)."
+                        )
+                    use_online = True
                 else:
-                    sname0 = net.subnets[0].name
-                    tavg_map = getattr(res, "tavg", None) or {}
-                    self.features_table.value = res.features(
-                        feat_list,
-                        subnet=(sname0 if sname0 in tavg_map else None),
-                        fs=eff_fs,
-                        **offline_kw,
-                    )
+                    use_online = all_online and all(isinstance(f, str) for f in feat_list)
+
+                if use_online:
+                    # Online features already incorporated feature_params; avoid passing custom-ext keys
+                    # which cause SweepResult.features(...) to bypass online_features and index empty traces.
+                    online_kw = {k: kw[k] for k in ("svar", "order") if k in kw}
+                    if len(net.subnets) > 1:
+                        self.features_table.value = {
+                            sn.name: res.features(feat_list, subnet=sn.name, fs=eff_fs, **online_kw)
+                            for sn in net.subnets
+                        }
+                    else:
+                        sname0 = net.subnets[0].name
+                        self.features_table.value = res.features(
+                            feat_list,
+                            subnet=(sname0 if sname0 in res.online_features else None),
+                            fs=eff_fs,
+                            **online_kw,
+                        )
+                else:
+                    offline_kw = dict(kw)
+                    if getattr(res, "times", None) is not None and "times_ms" not in offline_kw:
+                        offline_kw["times_ms"] = res.times
+                    if len(net.subnets) > 1:
+                        self.features_table.value = {
+                            sn.name: res.features(feat_list, subnet=sn.name, fs=eff_fs, **offline_kw)
+                            for sn in net.subnets
+                        }
+                    else:
+                        sname0 = net.subnets[0].name
+                        tavg_map = getattr(res, "tavg", None) or {}
+                        self.features_table.value = res.features(
+                            feat_list,
+                            subnet=(sname0 if sname0 in tavg_map else None),
+                            fs=eff_fs,
+                            **offline_kw,
+                        )
         else:
             self.features_table.value = None
+
+        LOGGER.info(
+            "MosaicSweep completed: backend=%s, n_sweeps=%d, nstep=%d, params=%s, features=%s",
+            getattr(res, "backend", "unknown"),
+            int(self.sweep_values.value.shape[0]) if self.sweep_values.value.ndim >= 1 else 0,
+            eff_nstep,
+            list(getattr(res, "param_keys", sweeps_norm.keys())),
+            [f if isinstance(f, str) else getattr(f, "__name__", repr(f)) for f in feat_list]
+            if feat_list
+            else None,
+        )

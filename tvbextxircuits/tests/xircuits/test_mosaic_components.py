@@ -10,7 +10,7 @@ import pytest
 import scipy.sparse as sp
 from tvb.basic.neotraits.api import HasTraits, NArray
 from tvb.datatypes.connectivity import Connectivity
-from tvb.datatypes.equations import Linear as LinearEq, PulseTrain
+from tvb.datatypes.equations import PulseTrain
 from tvb.datatypes.patterns import StimuliRegion
 from tvb.datatypes.time_series import TimeSeries, TimeSeriesRegion
 from tvb.simulator.coupling import Linear as ClassicLinear
@@ -18,7 +18,7 @@ from tvb.simulator.integrators import HeunDeterministic, HeunStochastic
 from tvb.simulator.models.oscillator import Generic2dOscillator
 from tvb.simulator.models.stefanescu_jirsa import ReducedSetFitzHughNagumo
 from tvb.simulator.models.wong_wang import ReducedWongWang
-from tvb.simulator.monitors import Raw, TemporalAverage
+from tvb.simulator.monitors import ProgressLogger, Raw, TemporalAverage
 from tvb.simulator.mosaic import InterProjection, IntraProjection, NetworkSet, Stim, Subnetwork
 from tvb.simulator.mosaic.coupling import Linear as MosaicLinear
 from tvb.simulator.noise import Additive
@@ -33,6 +33,7 @@ from xai_components.xai_tvb_mosaic import (
     MosaicSubnetwork,
     MosaicSweep,
 )
+from xai_components.xai_tvb_mosaic.simulator import _cpp_backend_available
 
 
 def _make_small_connectivity(n_nodes=4):
@@ -131,7 +132,7 @@ def test_parse_array_literal_and_set_values_1d_compat_vs_2d_preservation():
 def test_mosaic_subnetwork_defaults_stimuli_and_chaining():
     comp = MosaicSubnetwork()
     assert comp.name.value == "subnet_0"
-    assert comp.nnodes.value == 1
+    assert comp.nnodes.value is None
 
     with pytest.raises(ValueError, match="model"):
         comp.execute(None)
@@ -310,6 +311,8 @@ def test_mosaic_network_set_manual_and_from_connectivity():
 
 @pytest.mark.parametrize("backend_choice", ["python", "cpp"])
 def test_mosaic_simulator_backends_and_timeseries_types(backend_choice):
+    if backend_choice == "cpp" and not _cpp_backend_available():
+        pytest.skip("C++ Mosaic backend is not available")
     conn = _make_small_connectivity(2)
 
     sn_comp = MosaicSubnetwork()
@@ -445,6 +448,9 @@ def test_mosaic_multimode_inter_projection_and_simulator():
     ns.subnets.value = [src.subnetwork.value, tgt.subnetwork.value]
     ns.projections.value = inter.projections_list.value
     ns.execute(None)
+
+    if not _cpp_backend_available():
+        pytest.skip("C++ Mosaic backend is not available")
 
     sim = MosaicSimulator()
     sim.network_set.value = ns.network_set.value
@@ -721,3 +727,327 @@ def test_mosaic_audit_regressions(monkeypatch):
     sw_shared2.retain_traces.value = True
     sw_shared2.execute(None)
     assert not np.allclose(tavg_sp[0], sw_shared2.sweep_result.value.tavg["sparse_ctx"][0])
+
+
+def test_mosaic_hardening_helpers_and_projections():
+    from xai_components.xai_tvb_mosaic import _helpers as mh
+
+    # 1. Optional helpers consistently treat None, "", "None", "'None'" as None
+    for blank in (None, "", "   ", "None", "'None'", '"None"'):
+        assert mh.to_csr_matrix(blank) is None
+        assert mh.parse_mode_map(blank) is None
+        assert mh.parse_1d_float_array(blank) is None
+
+    # 2. 1D sparse array rejected in to_csr_matrix
+    if hasattr(sp, "csr_array"):
+        arr_1d = sp.csr_array(np.array([1.0, 2.0]))
+        if arr_1d.ndim == 1:
+            with pytest.raises(ValueError, match="2D"):
+                mh.to_csr_matrix(arr_1d)
+
+    # 3. np.bool_ rejected in parse_cvar_spec
+    with pytest.raises(TypeError, match="boolean"):
+        mh.parse_cvar_spec(np.bool_(True))
+    with pytest.raises(TypeError, match="boolean"):
+        mh.parse_cvar_spec([np.bool_(False)])
+
+    # 4. mode_map rejects boolean dtype and empty 2D arrays
+    with pytest.raises(TypeError, match="boolean"):
+        mh.parse_mode_map([[True]])
+    with pytest.raises(ValueError, match="empty"):
+        mh.parse_mode_map([[]])
+    with pytest.raises(ValueError, match="empty"):
+        mh.parse_mode_map(np.zeros((0, 2)))
+
+    # 5. parse_1d_float_array rejects bool, 2D, empty, and non-finite inputs
+    with pytest.raises(TypeError, match="boolean"):
+        mh.parse_1d_float_array([True, False])
+    with pytest.raises(ValueError, match="1D"):
+        mh.parse_1d_float_array([[1.0, 2.0]])
+    with pytest.raises(ValueError, match="empty"):
+        mh.parse_1d_float_array([])
+    with pytest.raises(ValueError, match="finite"):
+        mh.parse_1d_float_array([1.0, np.nan])
+    with pytest.raises(ValueError, match="finite"):
+        mh.parse_1d_float_array([np.inf])
+
+    # 6. Shared cfun isolation + scale/cv/dt validation on intra & inter projections
+    shared_cfun = ClassicLinear(a=np.array([0.4]))
+    intra1 = MosaicIntraProjection()
+    intra1.weights.value = [[0.0, 0.2], [0.2, 0.0]]
+    intra1.cfun.value = shared_cfun
+    intra1.execute(None)
+
+    intra2 = MosaicIntraProjection()
+    intra2.weights.value = [[0.0, 0.3], [0.3, 0.0]]
+    intra2.cfun.value = shared_cfun
+    intra2.execute(None)
+    assert intra1.intraProjection.value.cfun is not shared_cfun
+    assert intra1.intraProjection.value.cfun is not intra2.intraProjection.value.cfun
+
+    for bad_scale in (np.nan, np.inf, -np.inf):
+        bad_intra = MosaicIntraProjection()
+        bad_intra.scale.value = bad_scale
+        with pytest.raises(ValueError, match="finite"):
+            bad_intra.execute(None)
+
+    for attr_name, bad_val in (("cv", 0.0), ("cv", -1.0), ("dt", 0.0), ("dt", -0.1)):
+        bad_intra = MosaicIntraProjection()
+        getattr(bad_intra, attr_name).value = bad_val
+        with pytest.raises(ValueError, match="positive"):
+            bad_intra.execute(None)
+
+    src = MosaicSubnetwork()
+    src.name.value = "s0"
+    src.model.value = ReducedWongWang()
+    src.execute(None)
+
+    tgt = MosaicSubnetwork()
+    tgt.name.value = "t0"
+    tgt.model.value = ReducedWongWang()
+    tgt.execute(None)
+
+    inter1 = MosaicInterProjection()
+    inter1.source.value = src.subnetwork.value
+    inter1.target.value = tgt.subnetwork.value
+    inter1.weights.value = [[0.1]]
+    inter1.cfun.value = shared_cfun
+    inter1.execute(None)
+
+    inter2 = MosaicInterProjection()
+    inter2.source.value = src.subnetwork.value
+    inter2.target.value = tgt.subnetwork.value
+    inter2.weights.value = [[0.2]]
+    inter2.cfun.value = shared_cfun
+    inter2.execute(None)
+    assert inter1.interProjection.value.cfun is not shared_cfun
+    assert inter1.interProjection.value.cfun is not inter2.interProjection.value.cfun
+
+    bad_inter = MosaicInterProjection()
+    bad_inter.source.value = src.subnetwork.value
+    bad_inter.target.value = tgt.subnetwork.value
+    bad_inter.cv.value = 0.0
+    with pytest.raises(ValueError, match="positive"):
+        bad_inter.execute(None)
+
+
+def test_mosaic_subnetwork_and_network_set_hardening():
+    # 1. Auto-infer nnodes from node_indices, and default to 1 when both omitted
+    sn_auto = MosaicSubnetwork()
+    sn_auto.name.value = "auto_n"
+    sn_auto.model.value = ReducedWongWang()
+    sn_auto.node_indices.value = [0, 2, 4]
+    sn_auto.execute(None)
+    assert sn_auto.subnetwork.value.nnodes == 3
+
+    sn_blank_idx = MosaicSubnetwork()
+    sn_blank_idx.name.value = "blank_idx"
+    sn_blank_idx.model.value = ReducedWongWang()
+    sn_blank_idx.node_indices.value = "None"
+    sn_blank_idx.execute(None)
+    assert sn_blank_idx.subnetwork.value.nnodes == 1
+
+    # 2. Mismatch between nnodes and node_indices raises ValueError
+    sn_mismatch = MosaicSubnetwork()
+    sn_mismatch.model.value = ReducedWongWang()
+    sn_mismatch.nnodes.value = 2
+    sn_mismatch.node_indices.value = [0, 1, 2]
+    with pytest.raises(ValueError, match="does not match"):
+        sn_mismatch.execute(None)
+
+    # 3. Invalid node_indices (bool, non-integer float, 2D) rejected
+    for bad_idx, exc_cls in (([True, False], TypeError), ([0.5, 1.5], ValueError), ([[0, 1]], ValueError)):
+        sn_bad = MosaicSubnetwork()
+        sn_bad.model.value = ReducedWongWang()
+        sn_bad.node_indices.value = bad_idx
+        with pytest.raises(exc_cls):
+            sn_bad.execute(None)
+
+    # 4. Upstream stimulus pattern not mutated and Stim.target re-targeted cleanly
+    pattern = _make_two_node_stimulus(2)
+    orig_stim = Stim(stimulus=pattern, target=sn_blank_idx.subnetwork.value, target_cvar=np.array([0]))
+    sn_stim = MosaicSubnetwork()
+    sn_stim.name.value = "with_stim"
+    sn_stim.model.value = ReducedWongWang()
+    sn_stim.nnodes.value = 2
+    sn_stim.stimuli.value = [orig_stim, pattern]
+    sn_stim.execute(None)
+    assert orig_stim.target is sn_blank_idx.subnetwork.value
+    assert sn_stim.subnetwork.value.stimuli[0].target is sn_stim.subnetwork.value
+    assert sn_stim.subnetwork.value.stimuli[1].stimulus is not pattern
+
+    # 5. MosaicNetworkSet manual validation & upstream non-mutation
+    ns_dict_err = MosaicNetworkSet()
+    ns_dict_err.subnets.value = {"name": "bad_dict", "model": ReducedWongWang()}
+    with pytest.raises(TypeError, match="Subnetwork"):
+        ns_dict_err.execute(None)
+
+    sn_a = MosaicSubnetwork()
+    sn_a.name.value = "a"
+    sn_a.model.value = ReducedWongWang()
+    sn_a.node_indices.value = [0, 1]
+    sn_a.execute(None)
+
+    sn_b = MosaicSubnetwork()
+    sn_b.name.value = "b"
+    sn_b.model.value = ReducedWongWang()
+    sn_b.node_indices.value = [2, 3]
+    sn_b.execute(None)
+
+    for bad_projs in ({"a": 1}, "invalid"):
+        ns_bad_p = MosaicNetworkSet()
+        ns_bad_p.subnets.value = [sn_a.subnetwork.value]
+        ns_bad_p.projections.value = bad_projs
+        with pytest.raises(TypeError, match="projections"):
+            ns_bad_p.execute(None)
+
+    inter = MosaicInterProjection()
+    inter.source.value = sn_a.subnetwork.value
+    inter.target.value = sn_b.subnetwork.value
+    inter.weights.value = [[0.1, 0.0], [0.0, 0.1]]
+    inter.mode_map.value = [[1]]
+    inter.execute(None)
+
+    ns_man = MosaicNetworkSet()
+    ns_man.subnets.value = [sn_a.subnetwork.value, sn_b.subnetwork.value]
+    ns_man.projections.value = [inter.interProjection.value]
+    ns_man.conduction_speed.value = 5.0  # triggers warning without connectivity
+    ns_man.execute(None)
+    assert ns_man.network_set.value.subnets[0] is not sn_a.subnetwork.value
+    assert ns_man.network_set.value.projections[0].source is ns_man.network_set.value.subnets[0]
+    assert ns_man.network_set.value.projections[0].target is ns_man.network_set.value.subnets[1]
+
+    conn4 = _make_small_connectivity(4)
+    ns_conn = MosaicNetworkSet()
+    ns_conn.subnets.value = [sn_a.subnetwork.value, sn_b.subnetwork.value]
+    ns_conn.connectivity.value = conn4
+    ns_conn.execute(None)
+    assert ns_conn.network_set.value.subnets[0] is not sn_a.subnetwork.value
+
+
+def test_mosaic_simulator_and_sweep_hardening(monkeypatch):
+    import tvb.simulator.backend.cpp.notebook as cpp_nb
+
+    conn = _make_small_connectivity(2)
+    sn_comp = MosaicSubnetwork()
+    sn_comp.name.value = "ctx"
+    sn_comp.model.value = ReducedWongWang()
+    sn_comp.scheme.value = HeunStochastic(dt=0.1, noise=Additive(nsig=np.array([1e-4])))
+    sn_comp.node_indices.value = [0, 1]
+    sn_comp.execute(None)
+
+    ns_comp = MosaicNetworkSet()
+    ns_comp.subnets.value = [sn_comp.subnetwork.value]
+    ns_comp.connectivity.value = conn
+    ns_comp.execute(None)
+    net = ns_comp.network_set.value
+
+    # 1. MosaicSimulator validates simulation_length, handles ProgressLogger/None, and isolates repeated runs
+    sim_bad = MosaicSimulator()
+    sim_bad.network_set.value = net
+    sim_bad.simulation_length.value = 0.0
+    with pytest.raises(ValueError, match="simulation_length"):
+        sim_bad.execute(None)
+
+    shared_mon = TemporalAverage(period=1.0)
+    sim_prog = MosaicSimulator()
+    sim_prog.network_set.value = net
+    sim_prog.monitors.value = [ProgressLogger(period=1.0), shared_mon]
+    sim_prog.simulation_length.value = 2.0
+    sim_prog.backend.value = "python"
+    sim_prog.execute(None)
+    assert len(sim_prog.time_series_list.value) == 1
+    assert sim_prog.simulator.value.nets is not net
+    assert all(m is not shared_mon for m in sim_prog.simulator.value.monitors)
+
+    # Repeated execution on the same net succeeds cleanly
+    sim_prog.execute(None)
+    assert len(sim_prog.time_series_list.value) == 1
+
+    # 2. MosaicSweep kwarg collision rejected with ValueError
+    for bad_key in ("grid", "nstep", "seed", "net"):
+        sw_col = MosaicSweep()
+        sw_col.network_set.value = net
+        sw_col.sweeps.value = {bad_key: [0.1, 0.2]}
+        with pytest.raises(ValueError, match="reserved"):
+            sw_col.execute(None)
+
+    # 3. Validation on simulation_length, monitor_period, bold_period, feature_params
+    sw_bad_len = MosaicSweep()
+    sw_bad_len.network_set.value = net
+    sw_bad_len.sweeps.value = {"ctx.a": [0.25]}
+    sw_bad_len.simulation_length.value = -5.0
+    with pytest.raises(ValueError, match="simulation_length"):
+        sw_bad_len.execute(None)
+
+    sw_bad_mp = MosaicSweep()
+    sw_bad_mp.network_set.value = net
+    sw_bad_mp.sweeps.value = {"ctx.a": [0.25]}
+    sw_bad_mp.monitor_period.value = 0
+    with pytest.raises(ValueError, match="monitor_period"):
+        sw_bad_mp.execute(None)
+
+    sw_bad_bp = MosaicSweep()
+    sw_bad_bp.network_set.value = net
+    sw_bad_bp.sweeps.value = {"ctx.a": [0.25]}
+    sw_bad_bp.bold_period.value = 0.0
+    with pytest.raises(ValueError, match="bold_period"):
+        sw_bad_bp.execute(None)
+
+    sw_bad_fp = MosaicSweep()
+    sw_bad_fp.network_set.value = net
+    sw_bad_fp.sweeps.value = {"ctx.a": [0.25]}
+    sw_bad_fp.feature_params.value = [1, 2]
+    with pytest.raises(TypeError, match="feature_params"):
+        sw_bad_fp.execute(None)
+
+    # 4. Python fallback: 0D scalar sweep raises ValueError (not TypeError), single callable computed once,
+    #    negative/large seeds work, and feature_params="None" accepted.
+    monkeypatch.setattr(cpp_nb, "sweep", lambda *a, **k: (_ for _ in ()).throw(ImportError("mock no cpp")))
+
+    sw_0d = MosaicSweep()
+    sw_0d.network_set.value = net
+    sw_0d.sweeps.value = {"ctx.a": 0.25}
+    sw_0d.nstep.value = 5
+    with pytest.raises(ValueError, match="1-D"):
+        sw_0d.execute(None)
+
+    call_count = 0
+
+    def _single_callable_feat(ts, fs=1.0, **kw):
+        nonlocal call_count
+        call_count += 1
+        return np.mean(ts, axis=0)
+
+    sw_call = MosaicSweep()
+    sw_call.network_set.value = net
+    sw_call.sweeps.value = {"ctx.a": [0.25, 0.30]}
+    sw_call.nstep.value = 10
+    sw_call.features.value = _single_callable_feat
+    sw_call.feature_params.value = "None"
+    sw_call.retain_traces.value = True
+    sw_call.seed.value = -123
+    sw_call.execute(None)
+    assert call_count == 2  # Once per sweep point, NOT computed twice
+    assert isinstance(sw_call.features_table.value, dict) and len(sw_call.features_table.value) == 1
+    assert next(iter(sw_call.features_table.value.values())).shape == (2, 2)
+
+    # Large seed > 2**32 works cleanly
+    sw_big_seed = MosaicSweep()
+    sw_big_seed.network_set.value = net
+    sw_big_seed.sweeps.value = {"ctx.a": [0.25, 0.30]}
+    sw_big_seed.nstep.value = 5
+    sw_big_seed.seed.value = 2**40 + 7
+    sw_big_seed.execute(None)
+    assert sw_big_seed.sweep_values.value.shape == (2, 1)
+
+    # retain_traces=False with indices raises ValueError instead of silently dropping indices
+    sw_idx_err = MosaicSweep()
+    sw_idx_err.network_set.value = net
+    sw_idx_err.sweeps.value = {"ctx.a": [0.25, 0.30]}
+    sw_idx_err.nstep.value = 10
+    sw_idx_err.features.value = ["mean"]
+    sw_idx_err.feature_params.value = {"indices": [0]}
+    sw_idx_err.retain_traces.value = False
+    with pytest.raises(ValueError, match="indices"):
+        sw_idx_err.execute(None)

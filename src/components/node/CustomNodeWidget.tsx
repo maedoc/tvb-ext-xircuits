@@ -24,7 +24,7 @@ import {
     setVariableComponentIcon,
     getVariableComponentIcon } from '../../ui-components/icons';
 import  circuitBoardSvg from '../../../style/icons/circuit-board-bg.svg';
-import { LegacyRef, useEffect } from 'react';
+import { LegacyRef, useEffect, useLayoutEffect, useState } from 'react';
 
 
 
@@ -402,17 +402,27 @@ const ComponentLibraryNode = ({ node, engine, shell, app, handleDeletableNode })
     };
 
     const isTooltipOpen = showDescription || showParamDescriptionList.some(Boolean);
-    let placeTooltipBelow = false;
-    if (isTooltipOpen) {
-        if (elementRef.current != null) {
-            const canvasTop = engine.getCanvas()?.getBoundingClientRect().top ?? 0;
-            const zoomScale = (engine.getModel()?.getZoomLevel?.() ?? 100) / 100;
-            placeTooltipBelow =
-                elementRef.current.getBoundingClientRect().top - canvasTop < 310 * zoomScale;
-        } else {
-            placeTooltipBelow = node.getPosition().y < 290;
+    const [placeTooltipBelow, setPlaceTooltipBelow] = useState<boolean>(false);
+    const nodePosY = node.getPosition().y;
+    const zoomLevel = engine.getModel()?.getZoomLevel?.();
+
+    useLayoutEffect(() => {
+        if (!isTooltipOpen) {
+            return;
         }
-    }
+        if (elementRef.current != null) {
+            const nodeRect = elementRef.current.getBoundingClientRect();
+            const canvasRect = engine.getCanvas()?.getBoundingClientRect();
+            const zoomScale = (engine.getModel()?.getZoomLevel?.() ?? 100) / 100;
+            const spaceAbove = canvasRect ? nodeRect.top - canvasRect.top : nodeRect.top;
+            const spaceBelow = canvasRect
+                ? canvasRect.bottom - nodeRect.bottom
+                : window.innerHeight - nodeRect.bottom;
+            setPlaceTooltipBelow(spaceAbove < 310 * zoomScale && spaceBelow > spaceAbove);
+        } else {
+            setPlaceTooltipBelow(node.getPosition().y < 290);
+        }
+    }, [isTooltipOpen, node, engine, nodePosY, zoomLevel]);
 
     return (
         <div style={{ position: "relative" }}>
